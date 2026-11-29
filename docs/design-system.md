@@ -70,11 +70,12 @@ Componentes de flujo (fuera de `ui` porque no se reutilizan): `features/onboardi
 | 3 · Sesión en curso | `session/active.tsx` |
 | 3b · Resumen de sesión | `session/summary.tsx` |
 
-### Diferencias conscientes con Figma
+### Estado de la réplica
 
-- **Encuesta:** "Saltar" solo en el paso de recordatorio; sin "Prefiero no decir" (sexo, edad y peso son obligatorios para el mapa de fuerza, decisión del 29 nov).
-- **Inicio vacío:** se agrega "Entrenar ahora" (historia 2 del PRD); la plantilla recomendada llega con Rutinas (fase 2).
-- **Inicio:** saludo sin nombre (la encuesta no lo pide). Tarjeta de récord y "Próximo entreno" llegan en fases 3 y 2.
-- **Sesión:** la reacción de Brio y el botón de pausa llegan con las frases (fase 3). "Sigue" se convierte en "+ Ejercicio" en el último ejercicio.
-- **Resumen:** récords, llama y "Compartir" llegan en fase 3.
-- Los textos de Figma venían cortados en los nombres de capa; los completé con el mismo tono. Revisar contra el diseño.
+La UI sigue Figma 1 a 1, incluso donde choca con el PRD (p. ej. no hay "Entrenar ahora"; "Crear mi propia rutina" abre una sesión libre hasta que existan rutinas). Lo que falta:
+
+- **Brio:** `BrioAvatar` sigue siendo provisional; hay que reemplazarlo por el asset exportado del componente "Brio".
+- **Medidas finas** (radios, paddings, tamaños de Brio) de 0, 1a–1e, 3 y 3b: se tomaron de la estructura del archivo, no de capturas; hay que ajustarlas contra los PNG exportados.
+- **"Hola, {nombre}" y el avatar con inicial:** la encuesta de Figma no pide nombre.
+- **Sin datos todavía, pero con su lugar en el diseño:** "Último récord", "Récords" y "Nuevo récord" (fase 3), streak en "Esta semana" (fase 3), plantilla "Recomendado para ti" (fase 2).
+- **Sesión:** faltan el botón pausar y la tarjeta "Reacción de Brio" (fase 3).

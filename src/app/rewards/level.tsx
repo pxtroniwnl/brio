@@ -32,12 +32,14 @@ export default function LevelUp() {
             </Svg>
             <BrioAvatar size={220} mood="orgulloso" />
           </View>
-          <Badge label={`Nivel ${l.level}`} />
+          <View style={styles.center}>
+            <Badge label={`Nivel ${l.level}`} />
+          </View>
           <Text variant="tituloXL" style={styles.center}>
             ¡Subiste a {l.name}!
           </Text>
           <Text color={colors.textoSecundario} style={styles.center}>
-            Llevas {formatInt(l.from)} de llama. Desbloqueaste: {l.unlock.toLowerCase()}.
+            Llevas {formatInt(l.from)} de llama. {l.news}
           </Text>
           <View style={styles.unlock}>
             <Badge label="Nuevo" color={colors.cielo} />
@@ -54,7 +56,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.fondo },
   hero: { alignItems: 'center', gap: space.l, paddingTop: space.xxl * 2 },
   glow: { width: 340, height: 340, alignItems: 'center', justifyContent: 'center' },
-  center: { textAlign: 'center' },
+  center: { textAlign: 'center', alignItems: 'center' },
   unlock: {
     flexDirection: 'row',
     alignItems: 'center',

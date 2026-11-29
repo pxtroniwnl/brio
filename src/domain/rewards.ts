@@ -209,12 +209,12 @@ export function llamaForSession(history: Session[], s: Session, goal: number): L
 }
 
 export const LEVELS = [
-  { level: 1, name: 'Chispa', from: 0, unlock: 'Brio básico' },
-  { level: 2, name: 'Fosforito', from: 500, unlock: 'Banda en la frente' },
-  { level: 3, name: 'Fogata', from: 1500, unlock: 'Brio levanta mancuerna en la sesión' },
-  { level: 4, name: 'Hoguera', from: 3500, unlock: 'Sombrero vueltiao dorado' },
-  { level: 5, name: 'Volcán', from: 7000, unlock: 'Fondo de celebración propio' },
-  { level: 6, name: 'Sol', from: 12000, unlock: 'Aura y frases de entrenador' },
+  { level: 1, name: 'Chispa', from: 0, unlock: 'Brio básico', news: 'Brio te acompaña desde hoy.' },
+  { level: 2, name: 'Fosforito', from: 500, unlock: 'Banda en la frente', news: 'Brio ahora entrena con banda en la frente.' },
+  { level: 3, name: 'Fogata', from: 1500, unlock: 'Brio con mancuerna', news: 'Brio ahora levanta mancuerna contigo en cada sesión.' },
+  { level: 4, name: 'Hoguera', from: 3500, unlock: 'Sombrero vueltiao dorado', news: 'Brio estrena sombrero vueltiao dorado.' },
+  { level: 5, name: 'Volcán', from: 7000, unlock: 'Fondo de celebración propio', news: 'Tus celebraciones ahora tienen fondo propio.' },
+  { level: 6, name: 'Sol', from: 12000, unlock: 'Aura y frases de entrenador', news: 'Brio brilla con aura y te habla como entrenador.' },
 ] as const;
 
 export function levelFor(llama: number) {

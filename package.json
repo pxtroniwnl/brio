@@ -12,6 +12,7 @@
     "expo-file-system": "~58.0.15",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
+    "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
     "expo-notifications": "~58.1.10",
     "expo-router": "~58.0.33",
@@ -49,7 +50,9 @@
     "test": "jest",
     "db:generate": "drizzle-kit generate",
     "build:exercises": "node scripts/build-exercises.mts",
-    "brand": "uv run --no-project --with pillow python scripts/build_brand.py"
+    "brand": "uv run --no-project --with pillow python scripts/build_brand.py",
+    "build:media": "node scripts/build-exercise-media.mts",
+    "build:thumbs": "uv run --no-project --with pillow python scripts/build_exercise_thumbs.py"
   },
   "private": true,
   "allowScripts": {

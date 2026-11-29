@@ -45,3 +45,6 @@ yarn-error.*
 
 # Figma reference captures (regenerable)
 design/
+
+# Downloaded exercise photos (regenerable)
+.cache/

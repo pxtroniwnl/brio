@@ -23,8 +23,9 @@ export default function BodyStep() {
   return (
     <StepLayout
       step={5}
+      segments={5}
       question="Cuéntanos de ti"
-      hint="Con esto comparamos tu fuerza con personas como tú. Solo lo ves tú y nunca sale de tu teléfono."
+      hint="Con esto comparamos tu fuerza con personas como tú. Solo lo ves tú."
       cta="Terminar"
       canContinue={sexChosen}
       onContinue={() => {
@@ -38,6 +39,11 @@ export default function BodyStep() {
         <View style={styles.chips} accessibilityRole="radiogroup">
           <Chip label="Hombre" selected={sexChosen && draft.sex === 'male'} onPress={() => chooseSex('male')} />
           <Chip label="Mujer" selected={sexChosen && draft.sex === 'female'} onPress={() => chooseSex('female')} />
+          <Chip
+            label="Prefiero no decir"
+            selected={sexChosen && draft.sex === 'unspecified'}
+            onPress={() => chooseSex('unspecified')}
+          />
         </View>
       </Card>
       <Card style={styles.row}>

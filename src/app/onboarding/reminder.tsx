@@ -1,21 +1,16 @@
 import { router } from 'expo-router';
 import { StyleSheet, Switch, View } from 'react-native';
 
+import { formatTime } from '@/domain/week';
 import { DEFAULT_PROFILE, useOnboarding } from '@/features/onboarding/store';
 import { StepLayout } from '@/features/onboarding/StepLayout';
 import { Card } from '@/ui/components/Card';
 import { Chip } from '@/ui/components/Chip';
-import { Stepper } from '@/ui/components/Stepper';
+import { StepButton } from '@/ui/components/Stepper';
 import { Text } from '@/ui/components/Text';
 import { colors, space } from '@/ui/tokens';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
-/** "18:30" → "6:30 pm" */
-function formatTime(hhmm: string): string {
-  const [h, m] = hhmm.split(':').map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-}
 
 function addMinutes(hhmm: string, delta: number): string {
   const [h, m] = hhmm.split(':').map(Number);
@@ -34,9 +29,10 @@ export default function ReminderStep() {
   return (
     <StepLayout
       step={4}
-      bubble="Yo te aviso a tu hora para que no se te pase."
+      segments={4}
+      brio={{ kind: 'ask', text: 'Yo te aviso a tu hora para que no se te pase.' }}
       question="¿Cuándo sueles ir al gym?"
-      hint="Solo te aviso los días que te faltan para tu meta."
+      cta="Terminar"
       canContinue={reminder.days.length > 0}
       onContinue={() => {
         update({ reminder });
@@ -48,19 +44,14 @@ export default function ReminderStep() {
       }}
     >
       <Card style={styles.row}>
-        <Text variant="cifra">{formatTime(reminder.time)}</Text>
-        <Stepper
-          label="hora"
-          onMinus={() => set({ time: addMinutes(reminder.time, -15) })}
-          onPlus={() => set({ time: addMinutes(reminder.time, 15) })}
-        />
+        <StepButton size={48} text="–" a11y="Menos 15 minutos" onPress={() => set({ time: addMinutes(reminder.time, -15) })} />
+        <Text variant="tituloXL">{formatTime(reminder.time)}</Text>
+        <StepButton size={48} text="+" a11y="Más 15 minutos" onPress={() => set({ time: addMinutes(reminder.time, 15) })} />
       </Card>
-      <Text variant="etiqueta" color={colors.textoSecundario}>
-        Días
-      </Text>
+      <Text variant="tituloM">Días</Text>
       <View style={styles.days}>
         {WEEKDAYS.map((label, d) => (
-          <Chip key={label} label={label} selected={reminder.days.includes(d)} onPress={() => toggleDay(d)} />
+          <Chip key={label} size={44} round label={label} selected={reminder.days.includes(d)} onPress={() => toggleDay(d)} />
         ))}
       </View>
       <Card style={styles.row}>

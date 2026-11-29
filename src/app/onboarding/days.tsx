@@ -15,14 +15,16 @@ export default function DaysStep() {
   return (
     <StepLayout
       step={2}
-      bubble="Con constancia se gana más que con fuerza."
+      segments={4}
+      brio={{ kind: 'ask', text: 'Con constancia se gana más que con fuerza.' }}
       question="¿Cuántos días a la semana quieres entrenar?"
       hint="Lo uso para tu racha semanal. Puedes cambiarlo después."
       onContinue={() => router.push('/onboarding/goal')}
+      onSkip={() => router.push('/onboarding/goal')}
     >
       <View style={styles.row} accessibilityRole="radiogroup">
         {DAYS.map((d) => (
-          <Chip key={d} label={String(d)} selected={draft.weeklyGoal === d} onPress={() => update({ weeklyGoal: d })} />
+          <Chip key={d} size={64} label={String(d)} selected={draft.weeklyGoal === d} onPress={() => update({ weeklyGoal: d })} />
         ))}
       </View>
       <Card>

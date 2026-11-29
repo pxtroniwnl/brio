@@ -17,10 +17,11 @@ export default function GoalStep() {
   return (
     <StepLayout
       step={3}
-      bubble="Cuéntame qué buscas y te ayudo a llegar."
+      segments={4}
+      brio={{ kind: 'ask', text: 'Cuéntame qué buscas y te ayudo a llegar.' }}
       question="¿Cuál es tu objetivo principal?"
-      hint="Puedes cambiarlo cuando quieras en Perfil."
       onContinue={() => router.push('/onboarding/reminder')}
+      onSkip={() => router.push('/onboarding/reminder')}
     >
       <OptionList<Goal> options={[...OPTIONS]} selected={draft.goal} onSelect={(goal) => update({ goal })} />
     </StepLayout>

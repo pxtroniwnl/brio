@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -13,10 +12,12 @@ export const TOTAL_STEPS = 5;
 
 interface Props {
   step: number;
-  /** Brio's speech bubble; omitted on the "Tu cuerpo" step, as in Figma. */
-  bubble?: string;
+  /** Bars in the progress strip: Figma frames 1a–1d show 4, 1e shows 5. */
+  segments: number;
+  /** "greet" = bubble above a large Brio (1a); "ask" = small Brio beside the bubble (1b–1d). */
+  brio?: { kind: 'greet' | 'ask'; text: string };
   question: string;
-  hint: string;
+  hint?: string;
   children: ReactNode;
   cta?: string;
   canContinue?: boolean;
@@ -24,47 +25,55 @@ interface Props {
   onSkip?: () => void;
 }
 
-export function StepLayout({ step, bubble, question, hint, children, cta = 'Continuar', canContinue = true, onContinue, onSkip }: Props) {
+/** Layout of the survey frames 1a–1e. */
+export function StepLayout(p: Props) {
   return (
-    <Screen footer={<Button label={cta} onPress={onContinue} disabled={!canContinue} />}>
+    <Screen footer={<Button label={p.cta ?? 'Continuar'} onPress={p.onContinue} disabled={p.canContinue === false} />}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Volver" onPress={() => router.back()} hitSlop={12}>
-          <Text variant="etiqueta" color={colors.textoSecundario}>
-            ‹ Paso {step} de {TOTAL_STEPS}
-          </Text>
-        </Pressable>
-        {onSkip ? (
-          <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={12}>
+        <Text variant="etiqueta" color={colors.textoSecundario}>
+          Paso {p.step} de {TOTAL_STEPS}
+        </Text>
+        {p.onSkip ? (
+          <Pressable accessibilityRole="button" onPress={p.onSkip} hitSlop={12}>
             <Text variant="cuerpoFuerte" color={colors.textoSecundario}>
               Saltar
             </Text>
           </Pressable>
         ) : null}
       </View>
-      <Segments count={TOTAL_STEPS} filled={step} />
-      {bubble ? (
-        <View style={styles.brio}>
+      <Segments count={p.segments} filled={Math.min(p.step, p.segments)} />
+      {p.brio?.kind === 'greet' ? (
+        <View style={styles.greet}>
           <View style={styles.bubble}>
-            <Text>{bubble}</Text>
+            <Text>{p.brio.text}</Text>
           </View>
-          <BrioAvatar size={88} />
+          <BrioAvatar size={110} />
+        </View>
+      ) : p.brio ? (
+        <View style={styles.ask}>
+          <BrioAvatar size={64} />
+          <View style={[styles.bubble, styles.flex]}>
+            <Text>{p.brio.text}</Text>
+          </View>
         </View>
       ) : null}
-      <Text variant={bubble ? 'tituloL' : 'tituloXL'}>{question}</Text>
-      <Text color={colors.textoSecundario}>{hint}</Text>
-      {children}
+      <Text variant="tituloXL">{p.question}</Text>
+      {p.hint ? <Text color={colors.textoSecundario}>{p.hint}</Text> : null}
+      {p.children}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brio: { alignItems: 'center', gap: space.s },
+  greet: { alignItems: 'center', gap: space.s },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  flex: { flex: 1 },
   bubble: {
     backgroundColor: colors.superficie,
     borderRadius: radius.m,
     paddingHorizontal: space.l,
     paddingVertical: space.m,
-    maxWidth: 280,
+    maxWidth: 272,
   },
 });

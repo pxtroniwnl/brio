@@ -17,10 +17,12 @@ export default function ExperienceStep() {
   return (
     <StepLayout
       step={1}
-      bubble="¡Quiubo! Soy Brio. Te ayudo a no soltar el gym."
+      segments={4}
+      brio={{ kind: 'greet', text: '¡Quiubo! Soy Brio. Te ayudo a no soltar el gym.' }}
       question="¿Cuánto llevas entrenando?"
       hint="Con esto ajusto los consejos a tu nivel."
       onContinue={() => router.push('/onboarding/days')}
+      onSkip={() => router.push('/onboarding/days')}
     >
       <OptionList<Experience>
         options={[...OPTIONS]}

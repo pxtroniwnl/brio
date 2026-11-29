@@ -19,13 +19,13 @@ export function Stepper({ label, onMinus, onPlus }: Props) {
   );
 }
 
-function StepButton({ text, a11y, onPress }: { text: string; a11y: string; onPress: () => void }) {
+export function StepButton({ text, a11y, onPress, size = touch }: { text: string; a11y: string; onPress: () => void; size?: number }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={a11y}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.button, { width: size, height: size }, pressed && { opacity: 0.7 }]}
     >
       <Text variant="tituloL">{text}</Text>
     </Pressable>

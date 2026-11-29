@@ -7,9 +7,12 @@ interface Props {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** Fixed square size (survey day chips); omitted = pill sized to the label. */
+  size?: number;
+  round?: boolean;
 }
 
-export function Chip({ label, selected, onPress }: Props) {
+export function Chip({ label, selected, onPress, size, round }: Props) {
   return (
     <Pressable
       accessibilityRole="radio"
@@ -18,12 +21,13 @@ export function Chip({ label, selected, onPress }: Props) {
       hitSlop={6}
       style={[
         styles.chip,
+        size ? { width: size, height: size, paddingHorizontal: 0, paddingVertical: 0, alignItems: 'center', justifyContent: 'center', borderRadius: round ? size / 2 : radius.m } : null,
         selected
           ? { backgroundColor: colors.principal, borderColor: colors.principal }
           : { borderColor: colors.borde },
       ]}
     >
-      <Text variant="etiqueta" color={selected ? colors.sobrePrincipal : colors.texto}>
+      <Text variant={size ? 'cuerpoFuerte' : 'etiqueta'} color={selected ? colors.sobrePrincipal : colors.texto}>
         {label}
       </Text>
     </Pressable>

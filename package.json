@@ -41,7 +41,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "db:generate": "drizzle-kit generate",
-    "build:exercises": "node scripts/build-exercises.ts"
+    "build:exercises": "node scripts/build-exercises.mts"
   },
   "private": true,
   "allowScripts": {

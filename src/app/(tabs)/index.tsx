@@ -8,6 +8,7 @@ import { formatKg, formatVolume } from '@/domain/workout';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { type HomeData, useHomeData } from '@/features/home/useHomeData';
 import { WeekDots } from '@/features/home/WeekDots';
+import { openRoutineEditor } from '@/features/routines/draft';
 import { applyTemplate, TEMPLATES } from '@/features/routines/templates';
 import { useSession } from '@/features/session/store';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
@@ -101,7 +102,7 @@ export default function Home() {
           </Text>
           <Text color={colors.sobrePrincipal}>Una plantilla lista según tu encuesta. La puedes editar después.</Text>
         </Card>
-        <Card bordered style={styles.row} accessibilityLabel="Crear mi propia rutina" onPress={() => router.push('/routines/edit')}>
+        <Card bordered style={styles.row} accessibilityLabel="Crear mi propia rutina" onPress={() => openRoutineEditor(null)}>
           <View style={styles.flex}>
             <Text variant="cuerpoFuerte">Crear mi propia rutina</Text>
             <Text variant="etiqueta" color={colors.textoSecundario}>

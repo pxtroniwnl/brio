@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Routine, Session } from '@/domain/types';
 import { weekdayIndex, weekdayName } from '@/domain/week';
+import { openRoutineEditor } from '@/features/routines/draft';
 import { applyTemplate, TEMPLATES } from '@/features/routines/templates';
 import { listRoutines, reorderRoutines } from '@/persistence/repos/routineRepo';
 import { getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
@@ -79,7 +80,7 @@ export default function RoutinesTab() {
     <Screen>
       <View style={styles.header}>
         <Text variant="tituloXL">Rutinas</Text>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/routines/edit')} style={styles.create}>
+        <Pressable accessibilityRole="button" onPress={() => openRoutineEditor(null)} style={styles.create}>
           <Ionicons name="add" size={20} color={colors.sobrePrincipal} />
           <Text variant="cuerpoFuerte" color={colors.sobrePrincipal}>
             Crear

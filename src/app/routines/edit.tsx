@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import type { RoutineExercise } from '@/domain/types';
@@ -9,7 +9,7 @@ import { formatKg } from '@/domain/workout';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { useRoutineDraft } from '@/features/routines/draft';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
-import { deleteRoutine, getRoutine, saveRoutine } from '@/persistence/repos/routineRepo';
+import { deleteRoutine, saveRoutine } from '@/persistence/repos/routineRepo';
 import { Button } from '@/ui/components/Button';
 import { Chip } from '@/ui/components/Chip';
 import { DraggableList } from '@/ui/components/DraggableList';
@@ -23,15 +23,14 @@ const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 /** Frame "5c · Editar rutina" (also creates new routines). */
 export default function EditRoutine() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  // The draft is loaded by openRoutineEditor before navigating here; never reload it on mount.
   const d = useRoutineDraft();
+  const id = d.id;
   const [editing, setEditing] = useState<number | null>(null);
-  useEffect(() => {
-    useRoutineDraft.getState().load(id ? getRoutine(Number(id)) : null);
-  }, [id]);
 
   const save = () => {
     const saved = saveRoutine({ id: d.id, name: d.name.trim() || 'Mi rutina', days: d.days, exercises: d.exercises });
+    useRoutineDraft.getState().load(null);
     if (id) router.back();
     else router.replace({ pathname: '/routines/[id]', params: { id: String(saved) } });
   };
@@ -43,7 +42,7 @@ export default function EditRoutine() {
         style: 'destructive',
         onPress: () => {
           deleteRoutine(Number(id));
-          router.navigate('/routines');
+          router.dismissTo('/routines');
         },
       },
     ]);
@@ -96,7 +95,7 @@ export default function EditRoutine() {
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={`${exerciseName(e.exerciseId)}: ver cómo se hace`}
-              onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}
+              onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId, from: 'routine-view' } })}
             >
               <ExerciseThumb id={e.exerciseId} size={44} />
             </Pressable>

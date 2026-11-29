@@ -16,20 +16,22 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Frame "5e · Cómo se hace". Steps are text-only until the Gym visual media is licensed. */
 export default function ExerciseHowTo() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const e = getExercise(id);
   if (!e) return null;
   const muscles = [e.target, ...e.secondary.filter((m) => m !== e.target)];
   return (
     <Screen
       footer={
+        from !== 'routine' ? undefined : (
         <Button
           label="Agregar a la rutina"
           onPress={() => {
             useRoutineDraft.getState().add([e.id]);
-            router.navigate('/routines/edit');
+            router.dismissTo('/routines/edit');
           }}
         />
+        )
       }
     >
       <Header title={e.name} />

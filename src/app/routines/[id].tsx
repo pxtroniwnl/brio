@@ -6,6 +6,7 @@ import type { Routine, Session } from '@/domain/types';
 import { weekdayName } from '@/domain/week';
 import { formatKg } from '@/domain/workout';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
+import { openRoutineEditor } from '@/features/routines/draft';
 import { useSession } from '@/features/session/store';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { getRoutine } from '@/persistence/repos/routineRepo';
@@ -50,7 +51,7 @@ export default function RoutineDetail() {
     >
       <Header
         title={routine.name}
-        right={<IconButton icon="pencil" label="Editar rutina" onPress={() => router.push({ pathname: '/routines/edit', params: { id } })} />}
+        right={<IconButton icon="pencil" label="Editar rutina" onPress={() => openRoutineEditor(routine)} />}
       />
       <Card bordered style={styles.stats}>
         <Stat label="Ejercicios" value={String(routine.exercises.length)} />

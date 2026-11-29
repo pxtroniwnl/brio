@@ -75,7 +75,7 @@ export default function PickExercises() {
                 style={styles.flex}
                 accessibilityRole="button"
                 accessibilityHint="Ver cómo se hace"
-                onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: item.id } })}
+                onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: item.id, from: target === 'session' ? 'session' : 'routine' } })}
               >
                 <Text variant="cuerpoFuerte">{item.name}</Text>
                 <Text variant="etiqueta" color={colors.textoSecundario}>

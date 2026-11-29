@@ -42,3 +42,6 @@ yarn-error.*
 
 # Playwright MCP output
 .playwright-mcp/
+
+# Figma reference captures (regenerable)
+design/

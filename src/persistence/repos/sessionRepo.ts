@@ -10,7 +10,7 @@ type SessionRow = typeof session.$inferSelect;
 /** Attaches exercises and sets to session rows with two queries. */
 function hydrate(rows: SessionRow[]): Session[] {
   if (rows.length === 0) return [];
-  const exRows = db
+  const exRows = db()
     .select()
     .from(sessionExercise)
     .where(
@@ -22,7 +22,7 @@ function hydrate(rows: SessionRow[]): Session[] {
     .orderBy(asc(sessionExercise.position))
     .all();
   const setRows = exRows.length
-    ? db
+    ? db()
         .select()
         .from(workoutSet)
         .where(
@@ -57,7 +57,7 @@ export function startSession(
   plan: SessionExercise[],
   now = Date.now(),
 ): Session {
-  const { id } = db
+  const { id } = db()
     .insert(session)
     .values({ name, source, startedAt: now })
     .returning({ id: session.id })
@@ -72,7 +72,7 @@ export function startSession(
  * Called on every change during a workout, so a killed app loses nothing.
  */
 export function saveSession(s: Session): void {
-  db.transaction((tx) => {
+  db().transaction((tx) => {
     tx.update(session).set({ name: s.name, endedAt: s.endedAt }).where(eq(session.id, s.id)).run();
     tx.delete(sessionExercise).where(eq(sessionExercise.sessionId, s.id)).run();
     s.exercises.forEach((e, position) => {
@@ -91,16 +91,16 @@ export function saveSession(s: Session): void {
 }
 
 export function deleteSession(id: number): void {
-  db.delete(session).where(eq(session.id, id)).run();
+  db().delete(session).where(eq(session.id, id)).run();
 }
 
 export function getSession(id: number): Session | null {
-  return hydrate(db.select().from(session).where(eq(session.id, id)).all())[0] ?? null;
+  return hydrate(db().select().from(session).where(eq(session.id, id)).all())[0] ?? null;
 }
 
 /** The unfinished session, if the app was closed mid-workout. */
 export function getActiveSession(): Session | null {
-  const row = db
+  const row = db()
     .select()
     .from(session)
     .where(isNull(session.endedAt))
@@ -111,7 +111,7 @@ export function getActiveSession(): Session | null {
 }
 
 export function getLastFinishedSession(before = Number.MAX_SAFE_INTEGER): Session | null {
-  const row = db
+  const row = db()
     .select()
     .from(session)
     .where(and(isNotNull(session.endedAt), lt(session.startedAt, before)))
@@ -123,7 +123,7 @@ export function getLastFinishedSession(before = Number.MAX_SAFE_INTEGER): Sessio
 
 /** The finished session with the same name before `s`, to compare in the summary. */
 export function getPreviousSameName(s: Session): Session | null {
-  const row = db
+  const row = db()
     .select()
     .from(session)
     .where(
@@ -137,7 +137,7 @@ export function getPreviousSameName(s: Session): Session | null {
 
 export function getFinishedSessionsSince(t: number): Session[] {
   return hydrate(
-    db
+    db()
       .select()
       .from(session)
       .where(and(isNotNull(session.endedAt), gte(session.startedAt, t)))
@@ -147,7 +147,7 @@ export function getFinishedSessionsSince(t: number): Session[] {
 
 /** The latest finished entry of an exercise with at least one checked set. */
 export function getLastEntryOf(exerciseId: string): SessionExercise | null {
-  const rows = db
+  const rows = db()
     .select({ s: session })
     .from(sessionExercise)
     .innerJoin(session, eq(session.id, sessionExercise.sessionId))

@@ -3,8 +3,15 @@ import { openDatabaseSync } from 'expo-sqlite';
 
 import * as schema from './schema';
 
-const sqlite = openDatabaseSync('brio.db');
-sqlite.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+export const DB_NAME = 'brio.db';
 
-export const db = drizzle(sqlite, { schema });
-export type Db = typeof db;
+let instance: ReturnType<typeof open> | null = null;
+
+function open() {
+  const sqlite = openDatabaseSync(DB_NAME);
+  sqlite.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  return drizzle(sqlite, { schema });
+}
+
+/** Opened lazily: on web the SQLite worker must finish loading first (see useDatabase). */
+export const db = () => (instance ??= open());

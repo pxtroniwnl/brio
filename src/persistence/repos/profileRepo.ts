@@ -8,9 +8,9 @@ import { bodyWeight, profile } from '../db/schema';
 const PROFILE_ID = 1;
 
 export function getProfile(): Profile | null {
-  const row = db.select().from(profile).where(eq(profile.id, PROFILE_ID)).get();
+  const row = db().select().from(profile).where(eq(profile.id, PROFILE_ID)).get();
   if (!row) return null;
-  const weight = db.select().from(bodyWeight).orderBy(desc(bodyWeight.recordedAt)).limit(1).get();
+  const weight = db().select().from(bodyWeight).orderBy(desc(bodyWeight.recordedAt)).limit(1).get();
   return {
     goal: row.goal,
     experience: row.experience,
@@ -27,7 +27,7 @@ export function getProfile(): Profile | null {
 export function saveProfile(p: Profile, now = Date.now()): void {
   const { bodyWeightKg, ...fields } = p;
   const previousKg = getProfile()?.bodyWeightKg;
-  db.transaction((tx) => {
+  db().transaction((tx) => {
     tx.insert(profile)
       .values({ id: PROFILE_ID, ...fields, createdAt: now })
       .onConflictDoUpdate({ target: profile.id, set: fields })

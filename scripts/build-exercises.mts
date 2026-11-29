@@ -120,6 +120,8 @@ const out = raw
       bodyPart: tr(BODY_PARTS, e.body_part),
       equipment: tr(EQUIPMENT, e.equipment),
       steps,
+      // English name kept to match Hevy/Strong CSV imports.
+      en: name,
     };
   })
   // Common lifts first, so the picker's default list is useful.

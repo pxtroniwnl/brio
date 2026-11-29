@@ -19,13 +19,26 @@ export function Stepper({ label, onMinus, onPlus }: Props) {
   );
 }
 
-export function StepButton({ text, a11y, onPress, size = touch }: { text: string; a11y: string; onPress: () => void; size?: number }) {
+export function StepButton({
+  text,
+  a11y,
+  onPress,
+  size = touch,
+  round,
+}: {
+  text: string;
+  a11y: string;
+  onPress: () => void;
+  size?: number;
+  /** Circle on the page background (reminder time) instead of a filled square. */
+  round?: boolean;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={a11y}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, { width: size, height: size }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.button, { width: size, height: size }, round && { borderRadius: size / 2, backgroundColor: colors.fondo }, pressed && { opacity: 0.7 }]}
     >
       <Text variant="tituloL">{text}</Text>
     </Pressable>

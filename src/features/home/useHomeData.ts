@@ -1,42 +1,67 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import type { Profile, Session } from '@/domain/types';
-import { trainedDaysThisWeek, weekStart } from '@/domain/week';
+import { findRecords, weeklyStreak } from '@/domain/rewards';
+import type { Profile, Routine, Session } from '@/domain/types';
+import { trainedDaysThisWeek, weekdayIndex, weekStart } from '@/domain/week';
 import { sessionVolume } from '@/domain/workout';
 import { getProfile } from '@/persistence/repos/profileRepo';
-import {
-  getActiveSession,
-  getFinishedSessionsSince,
-  getLastFinishedSession,
-} from '@/persistence/repos/sessionRepo';
+import { listRoutines } from '@/persistence/repos/routineRepo';
+import { getActiveSession, getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 
 export interface HomeData {
   now: number;
   profile: Profile | null;
   active: Session | null;
   last: Session | null;
+  /** What "Entrenamiento de hoy" offers: a routine planned for today, else the last session. */
+  today: { kind: 'routine'; routine: Routine } | { kind: 'repeat'; session: Session } | null;
+  routines: Routine[];
   trainedDays: Set<number>;
+  streak: number;
   weekVolumeKg: number;
   prevWeekVolumeKg: number;
+  lastRecord: { exerciseId: string; weightKg: number; reps: number; deltaKg: number } | null;
+  daysSinceLast: number | null;
 }
 
-const WEEK_MS = 7 * 24 * 3600 * 1000;
+const DAY = 24 * 3600 * 1000;
 
 function load(now = Date.now()): HomeData {
+  const profile = getProfile();
+  const sessions = getFinishedSessionsSince(0).sort((a, b) => a.startedAt - b.startedAt);
+  const last = sessions[sessions.length - 1] ?? null;
+  const routines = listRoutines();
   const thisWeek = weekStart(now);
-  // shortcut: subtracting 7×24 h is off by an hour across DST changes; irrelevant for Colombia.
-  const sessions = getFinishedSessionsSince(thisWeek - WEEK_MS);
+  const prevWeek = weekStart(thisWeek - DAY);
   const volume = (from: number, to: number) =>
     sessions.filter((s) => s.startedAt >= from && s.startedAt < to).reduce((v, s) => v + sessionVolume(s), 0);
+  const trainedToday = sessions.some((s) => new Date(s.startedAt).toDateString() === new Date(now).toDateString());
+  const planned = routines.find((r) => r.days.includes(weekdayIndex(now)) && !(trainedToday && last?.routineId === r.id));
+
+  let lastRecord: HomeData['lastRecord'] = null;
+  for (let i = sessions.length - 1; i >= Math.max(0, sessions.length - 15) && !lastRecord; i--) {
+    const hits = findRecords(sessions.slice(0, i), sessions[i]);
+    const hit = hits[hits.length - 1];
+    if (hit) {
+      const before = Math.max(0, ...sessions.slice(0, i).flatMap((s) => s.exercises.filter((e) => e.exerciseId === hit.exerciseId).flatMap((e) => e.sets.filter((x) => x.doneAt !== null).map((x) => x.weightKg))));
+      lastRecord = { exerciseId: hit.exerciseId, weightKg: hit.weightKg, reps: hit.reps, deltaKg: hit.weightKg - before };
+    }
+  }
+
   return {
     now,
-    profile: getProfile(),
+    profile,
     active: getActiveSession(),
-    last: getLastFinishedSession(),
+    last,
+    routines,
+    today: planned ? { kind: 'routine', routine: planned } : last ? { kind: 'repeat', session: last } : null,
     trainedDays: trainedDaysThisWeek(sessions, now),
+    streak: weeklyStreak(sessions, profile?.weeklyGoal ?? 3, now).current,
     weekVolumeKg: volume(thisWeek, Infinity),
-    prevWeekVolumeKg: volume(thisWeek - WEEK_MS, thisWeek),
+    prevWeekVolumeKg: volume(prevWeek, thisWeek),
+    lastRecord,
+    daysSinceLast: last ? Math.floor((now - last.startedAt) / DAY) : null,
   };
 }
 

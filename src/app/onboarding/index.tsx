@@ -21,12 +21,14 @@ export default function Cover() {
       }
     >
       <View style={styles.hero}>
-        <BrioAvatar size={200} />
-        <Text variant="tituloXL" style={styles.center}>
+        <View style={styles.halo}>
+          <BrioAvatar size={150} mood="conGanas" />
+        </View>
+        <Text variant="cifra" style={[styles.center, styles.logo]}>
           Brio
         </Text>
         <Text color={colors.textoSecundario} style={styles.center}>
-          Tu compañero para no soltar el gym.
+          Tu compañero para no soltar el gym. Anota en segundos y mira cómo avanzas.
         </Text>
       </View>
     </Screen>
@@ -35,5 +37,14 @@ export default function Cover() {
 
 const styles = StyleSheet.create({
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.l },
+  halo: {
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: colors.superficie,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   center: { textAlign: 'center' },
+  logo: { fontSize: 48, lineHeight: 54 },
 });

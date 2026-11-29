@@ -1,17 +1,19 @@
-import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, touch } from '../tokens';
+import { colors, touch } from '../tokens';
 import { Text } from './Text';
 
 interface Props {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  /** primary = yellow fill; outline = border only (Figma "Botón" variants); accent = yellow border. */
+  variant?: 'primary' | 'outline' | 'accent';
   disabled?: boolean;
-  style?: ViewStyle;
+  height?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled, style }: Props) {
+export function Button({ label, onPress, variant = 'primary', disabled, height = 56, style }: Props) {
   const primary = variant === 'primary';
   return (
     <Pressable
@@ -21,7 +23,10 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: primary ? colors.principal : colors.destacado },
+        { height, borderRadius: height / 2 },
+        primary
+          ? { backgroundColor: colors.principal }
+          : { borderWidth: 1.5, borderColor: variant === 'accent' ? colors.principal : colors.borde },
         (pressed || disabled) && { opacity: disabled ? 0.4 : 0.8 },
         style,
       ]}
@@ -34,12 +39,5 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
 }
 
 const styles = StyleSheet.create({
-  base: {
-    height: 56,
-    minHeight: touch,
-    borderRadius: radius.m,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
+  base: { minHeight: touch, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
 });

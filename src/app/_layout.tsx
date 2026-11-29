@@ -49,16 +49,8 @@ export default function RootLayout() {
         <Stack.Protected guard={done}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="session/active" options={{ gestureEnabled: false }} />
-          <Stack.Screen
-            name="session/pick-exercise"
-            options={{
-              presentation: 'modal',
-              headerShown: true,
-              title: 'Agregar ejercicio',
-              headerStyle: { backgroundColor: colors.fondo },
-              headerTintColor: colors.texto,
-            }}
-          />
+          <Stack.Screen name="rewards/complete" options={{ gestureEnabled: false, animation: "fade" }} />
+          <Stack.Screen name="rewards/level" options={{ gestureEnabled: false, animation: "fade" }} />
           <Stack.Screen name="session/summary" options={{ gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!done}>

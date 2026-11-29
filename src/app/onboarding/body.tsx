@@ -5,6 +5,7 @@ import type { WeightUnit } from '@/domain/types';
 import { StepLayout } from '@/features/onboarding/StepLayout';
 import { useOnboarding } from '@/features/onboarding/store';
 import { saveProfile } from '@/persistence/repos/profileRepo';
+import { BrioAvatar } from '@/ui/components/BrioAvatar';
 import { Card } from '@/ui/components/Card';
 import { Chip } from '@/ui/components/Chip';
 import { Stepper } from '@/ui/components/Stepper';
@@ -34,7 +35,7 @@ export default function BodyStep() {
         router.replace('/');
       }}
     >
-      <Card>
+      <Card bordered>
         <Text variant="cuerpoFuerte">Sexo</Text>
         <View style={styles.chips} accessibilityRole="radiogroup">
           <Chip label="Hombre" selected={sexChosen && draft.sex === 'male'} onPress={() => chooseSex('male')} />
@@ -46,7 +47,7 @@ export default function BodyStep() {
           />
         </View>
       </Card>
-      <Card style={styles.row}>
+      <Card bordered style={styles.row}>
         <View>
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Edad
@@ -61,7 +62,7 @@ export default function BodyStep() {
           onPlus={() => update({ age: Math.min(90, draft.age + 1) })}
         />
       </Card>
-      <Card style={styles.row}>
+      <Card bordered style={styles.row}>
         <View style={styles.weight}>
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Peso corporal
@@ -76,6 +77,12 @@ export default function BodyStep() {
         </View>
         <Stepper label="peso" onMinus={() => setWeight(shown - 1)} onPlus={() => setWeight(shown + 1)} />
       </Card>
+      <Card color={colors.cielo} style={styles.tip}>
+        <BrioAvatar size={48} mood="conGanas" />
+        <Text variant="cuerpoFuerte" color={colors.sobreAcento} style={styles.flex}>
+          Con esto el mapa de fuerza es justo para ti. Puedes cambiarlo cuando quieras en Perfil.
+        </Text>
+      </Card>
     </StepLayout>
   );
 }
@@ -84,4 +91,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: space.s },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   weight: { gap: space.xs },
+  tip: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  flex: { flex: 1 },
 });

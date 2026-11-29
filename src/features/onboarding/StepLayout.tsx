@@ -35,26 +35,26 @@ export function StepLayout(p: Props) {
         </Text>
         {p.onSkip ? (
           <Pressable accessibilityRole="button" onPress={p.onSkip} hitSlop={12}>
-            <Text variant="cuerpoFuerte" color={colors.textoSecundario}>
+            <Text variant="cuerpoFuerte" color={colors.principal}>
               Saltar
             </Text>
           </Pressable>
         ) : null}
       </View>
-      <Segments count={p.segments} filled={Math.min(p.step, p.segments)} />
+      <Segments count={p.segments} filled={p.segments === TOTAL_STEPS ? TOTAL_STEPS : p.step} />
       {p.brio?.kind === 'greet' ? (
-        <View style={styles.greet}>
+        <View style={[styles.brioCard, styles.greet]}>
           <View style={styles.bubble}>
-            <Text>{p.brio.text}</Text>
+            <Text style={styles.center}>{p.brio.text}</Text>
           </View>
-          <BrioAvatar size={110} />
+          <BrioAvatar size={70} />
         </View>
       ) : p.brio ? (
-        <View style={styles.ask}>
-          <BrioAvatar size={64} />
-          <View style={[styles.bubble, styles.flex]}>
-            <Text>{p.brio.text}</Text>
-          </View>
+        <View style={[styles.brioCard, styles.ask]}>
+          <BrioAvatar size={56} />
+          <Text variant="cuerpoFuerte" color={colors.sobreAcento} style={styles.flex}>
+            {p.brio.text}
+          </Text>
         </View>
       ) : null}
       <Text variant="tituloXL">{p.question}</Text>
@@ -66,13 +66,15 @@ export function StepLayout(p: Props) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  greet: { alignItems: 'center', gap: space.s },
-  ask: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  brioCard: { backgroundColor: colors.cielo, borderRadius: radius.l, padding: space.l },
+  greet: { alignItems: 'center', gap: space.m, paddingTop: space.m },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m },
   flex: { flex: 1 },
+  center: { textAlign: 'center' },
   bubble: {
     backgroundColor: colors.superficie,
     borderRadius: radius.m,
-    paddingHorizontal: space.l,
+    paddingHorizontal: space.xl,
     paddingVertical: space.m,
     maxWidth: 272,
   },

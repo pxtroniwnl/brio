@@ -1,79 +1,103 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
+import { findRecords } from '@/domain/rewards';
 import { formatKg, formatVolume, MIN_SETS_FOR_VALID_WORKOUT, summarize } from '@/domain/workout';
-import { getExercise } from '@/persistence/repos/exerciseRepo';
-import { getPreviousSameName, getSession } from '@/persistence/repos/sessionRepo';
+import { exerciseName } from '@/persistence/repos/exerciseRepo';
+import { getFinishedSessionsSince, getPreviousSameName, getSession } from '@/persistence/repos/sessionRepo';
 import { BrioAvatar } from '@/ui/components/BrioAvatar';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
+import { IconButton } from '@/ui/components/Header';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
-import { colors, space, touch } from '@/ui/tokens';
+import { colors, space } from '@/ui/tokens';
 
 const signed = (n: number, fmt: (v: number) => string) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n))}`;
 
-/** Frame "3b · Resumen de sesión". */
+/** Frame "3b · Resumen de sesión". Also opened from Historial (without reward params). */
 export default function Summary() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; llama?: string; level?: string; week?: string }>();
   const data = useMemo(() => {
-    const session = getSession(Number(id));
-    return session ? { session, sum: summarize(session, getPreviousSameName(session)) } : null;
-  }, [id]);
+    const session = getSession(Number(params.id));
+    if (!session) return null;
+    const history = getFinishedSessionsSince(0).filter((h) => h.startedAt < session.startedAt);
+    return { session, sum: summarize(session, getPreviousSameName(session)), records: findRecords(history, session) };
+  }, [params.id]);
   if (!data) return null;
-  const { session, sum } = data;
-  const exit = () => router.replace('/');
+  const { session, sum, records } = data;
+  const fresh = params.llama !== undefined;
+
+  const exit = () => {
+    if (fresh && sum.valid)
+      router.replace({ pathname: '/rewards/complete', params: { id: params.id, llama: params.llama, level: params.level, week: params.week } });
+    else if (fresh) router.replace('/');
+    else router.back();
+  };
   const share = () =>
     Share.share({
       message: `${session.name} en ${sum.durationMin} min: ${sum.sets} series y ${formatVolume(sum.volumeKg)} levantados. Registrado con Brio.`,
     });
+  const best = records.reduce<(typeof records)[number] | null>((a, r) => (!a || r.weightKg > a.weightKg ? r : a), null);
+  const closedWeek = params.week ? ' Hoy cerraste la semana.' : '';
 
   return (
     <Screen
       footer={
         <>
           <Button label="Guardar y salir" onPress={exit} />
-          <Button label="Compartir mi sesión" variant="secondary" onPress={share} />
+          <Button label="Compartir mi sesión" variant="outline" onPress={share} />
         </>
       }
     >
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={exit} style={styles.close}>
-          <Ionicons name="close" size={22} color={colors.texto} />
-        </Pressable>
+        <IconButton icon="close" label="Cerrar" onPress={exit} />
       </View>
 
-      <View style={styles.celebration}>
-        <BrioAvatar size={110} />
+      <Card color={colors.coral} style={styles.celebration}>
+        <BrioAvatar size={90} mood="orgulloso" />
         <View style={styles.flex}>
-          <Text variant="tituloL">¡Sesión terminada!</Text>
-          <Text color={colors.textoSecundario}>
+          <Text variant="tituloL" color={colors.sobreAcento}>
+            ¡Sesión terminada!
+          </Text>
+          <Text color={colors.sobreAcento}>
             {session.name} en {sum.durationMin} min.
-            {sum.valid ? ' Hoy sumaste a tu semana.' : ` Con menos de ${MIN_SETS_FOR_VALID_WORKOUT} series no cuenta para tu racha.`}
+            {sum.valid ? closedWeek : ` Con menos de ${MIN_SETS_FOR_VALID_WORKOUT} series no cuenta para tu racha.`}
           </Text>
         </View>
-      </View>
+      </Card>
 
       <View style={styles.numbers}>
         <Stat label="Volumen" value={formatVolume(sum.volumeKg)} />
         <Stat label="Series" value={String(sum.sets)} />
-        {/* shortcut: records arrive with rewards (phase 3); shows 0 until then. */}
-        <Stat label="Récords" value="0" />
+        <Stat label="Récords" value={String(records.length)} />
       </View>
 
+      {best ? (
+        <Card color={colors.principal} style={styles.record}>
+          <View style={styles.trophy}>
+            <Ionicons name="trophy-outline" size={20} color={colors.principal} />
+          </View>
+          <View>
+            <Text variant="etiqueta" color={colors.sobrePrincipal}>
+              Nuevo récord
+            </Text>
+            <Text variant="tituloM" color={colors.sobrePrincipal}>
+              {exerciseName(best.exerciseId)} · {formatKg(best.weightKg)} × {best.reps}
+            </Text>
+          </View>
+        </Card>
+      ) : null}
+
       {sum.vsPrevious ? (
-        <Card style={styles.bordered}>
+        <Card bordered>
           <Text variant="tituloM">Contra la vez pasada</Text>
           <Line label="Volumen" value={signed(sum.vsPrevious.volumeKg, formatVolume)} />
           <Line label="Duración" value={signed(sum.vsPrevious.durationMin, (v) => `${v} min`)} />
           {sum.vsPrevious.exercises.map((e) => (
-            <Line
-              key={e.exerciseId}
-              label={getExercise(e.exerciseId)?.name ?? e.exerciseId}
-              value={signed(e.deltaKg, formatKg)}
-            />
+            <Line key={e.exerciseId} label={exerciseName(e.exerciseId)} value={signed(e.deltaKg, formatKg)} />
           ))}
         </Card>
       ) : null}
@@ -83,7 +107,7 @@ export default function Summary() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <Card style={[styles.flex, styles.bordered]}>
+    <Card bordered style={styles.flex}>
       <Text variant="etiqueta" color={colors.textoSecundario}>
         {label}
       </Text>
@@ -95,7 +119,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Line({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.line}>
-      <Text>{label}</Text>
+      <Text color={colors.textoSecundario}>{label}</Text>
       <Text variant="cuerpoFuerte">{value}</Text>
     </View>
   );
@@ -103,10 +127,17 @@ function Line({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'flex-end' },
-  close: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
-  celebration: { flexDirection: 'row', alignItems: 'center', gap: space.l },
+  celebration: { flexDirection: 'row', alignItems: 'center', gap: space.l, paddingVertical: space.xl },
   numbers: { flexDirection: 'row', gap: space.s },
   flex: { flex: 1, gap: space.xs },
-  bordered: { borderWidth: 1, borderColor: colors.borde },
+  record: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  trophy: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.sobrePrincipal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   line: { flexDirection: 'row', justifyContent: 'space-between' },
 });

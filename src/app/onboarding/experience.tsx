@@ -20,7 +20,7 @@ export default function ExperienceStep() {
       segments={4}
       brio={{ kind: 'greet', text: '¡Quiubo! Soy Brio. Te ayudo a no soltar el gym.' }}
       question="¿Cuánto llevas entrenando?"
-      hint="Con esto ajusto los consejos a tu nivel."
+      hint="Con esto ajusto los consejos y las rutinas que te sugiero."
       onContinue={() => router.push('/onboarding/days')}
       onSkip={() => router.push('/onboarding/days')}
     >

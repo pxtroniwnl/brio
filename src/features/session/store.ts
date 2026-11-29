@@ -1,10 +1,15 @@
 import { create } from 'zustand';
 
-import type { Session, SessionExercise, WorkoutSet } from '@/domain/types';
-import { DEFAULT_REST_SEC, repeatPlan } from '@/domain/workout';
+import { findRecords } from '@/domain/rewards';
+import type { Routine, Session, SessionExercise, WorkoutSet } from '@/domain/types';
+import { DEFAULT_REST_SEC, formatKg, repeatPlan } from '@/domain/workout';
+import { say } from '@/features/brio/say';
+import { exerciseName } from '@/persistence/repos/exerciseRepo';
+import { getProfile } from '@/persistence/repos/profileRepo';
 import {
   deleteSession,
   getActiveSession,
+  getFinishedSessionsSince,
   getLastEntryOf,
   saveSession,
   startSession,
@@ -21,6 +26,15 @@ interface SessionState {
   session: Session | null;
   current: number;
   rest: Rest | null;
+  /** Finished sessions before this one, loaded once for live records. */
+  history: Session[];
+  /** Epoch ms when paused, and total paused time, for the session clock. */
+  pausedAt: number | null;
+  pausedMs: number;
+  /** Brio's reaction to the last checked set. */
+  reaction: string | null;
+  startRoutine: (r: Routine) => void;
+  togglePause: () => void;
   /** Loads an unfinished session left by a closed app. */
   resume: () => void;
   startFree: () => void;
@@ -58,17 +72,45 @@ export const useSession = create<SessionState>((set, get) => {
     set({ rest: null });
   };
 
-  return {
-    session: null,
+  const fresh = (session: Session | null) => ({
+    session,
     current: 0,
     rest: null,
+    pausedAt: null,
+    pausedMs: 0,
+    reaction: null,
+    history: session ? getFinishedSessionsSince(0) : [],
+  });
+  const defaultRest = () => getProfile()?.restDefaultSec ?? DEFAULT_REST_SEC;
 
-    resume: () => set({ session: getActiveSession(), current: 0, rest: null }),
+  return {
+    ...fresh(null),
 
-    startFree: () => set({ session: startSession('Entreno libre', 'free', []), current: 0, rest: null }),
+    resume: () => set(fresh(getActiveSession())),
 
-    startRepeat: (last) =>
-      set({ session: startSession(last.name, 'repeat', repeatPlan(last)), current: 0, rest: null }),
+    startFree: () => set(fresh(startSession('Entreno libre', 'free', []))),
+
+    startRepeat: (last) => set(fresh(startSession(last.name, 'repeat', repeatPlan(last), last.routineId ?? null))),
+
+    startRoutine: (r) => {
+      // Each exercise starts from its last real sets when there are any, else from the routine.
+      const plan: SessionExercise[] = r.exercises.map((e) => {
+        const last = getLastEntryOf(e.exerciseId);
+        return last
+          ? repeatPlan({ exercises: [{ ...last, restSec: e.restSec }] })[0]
+          : {
+              exerciseId: e.exerciseId,
+              restSec: e.restSec,
+              sets: Array.from({ length: e.sets }, () => ({ weightKg: e.weightKg, reps: e.reps, doneAt: null })),
+            };
+      });
+      set(fresh(startSession(r.name, 'routine', plan, r.id)));
+    },
+
+    togglePause: () => {
+      const { pausedAt, pausedMs } = get();
+      set(pausedAt ? { pausedAt: null, pausedMs: pausedMs + Date.now() - pausedAt } : { pausedAt: Date.now() });
+    },
 
     goTo: (index) => set({ current: index }),
 
@@ -80,7 +122,7 @@ export const useSession = create<SessionState>((set, get) => {
         ? repeatPlan({ exercises: [last] })[0]
         : {
             exerciseId,
-            restSec: DEFAULT_REST_SEC,
+            restSec: defaultRest(),
             sets: Array.from({ length: DEFAULT_NEW_SETS }, () => ({
               weightKg: 0,
               reps: DEFAULT_NEW_REPS,
@@ -108,7 +150,7 @@ export const useSession = create<SessionState>((set, get) => {
         };
       });
       if (checked) {
-        set({ rest: { endsAt: now + restSec * 1000, totalSec: restSec } });
+        set({ rest: { endsAt: now + restSec * 1000, totalSec: restSec }, reaction: reactTo(get(), setIndex) });
         void scheduleRestEnd(restSec);
       } else {
         stopRest();
@@ -150,7 +192,7 @@ export const useSession = create<SessionState>((set, get) => {
       if (!session) return null;
       saveSession({ ...session, endedAt: Date.now() });
       stopRest();
-      set({ session: null, current: 0 });
+      set(fresh(null));
       return session.id;
     },
 
@@ -158,7 +200,23 @@ export const useSession = create<SessionState>((set, get) => {
       const { session } = get();
       if (session) deleteSession(session.id);
       stopRest();
-      set({ session: null, current: 0 });
+      set(fresh(null));
     },
   };
 });
+
+/** Brio's line after checking a set: records first, then matching the best set. */
+function reactTo(state: SessionState, setIndex: number): string | null {
+  const { session, current, history } = state;
+  if (!session) return null;
+  const e = session.exercises[current];
+  const set = e.sets[setIndex];
+  const name = exerciseName(e.exerciseId).toLowerCase();
+  const hit = findRecords(history, session).find((h) => h.exerciseIndex === current && h.setIndex === setIndex);
+  if (hit) return say('record', { exercise: name });
+  const sameReps = history.flatMap((h) => h.exercises.filter((x) => x.exerciseId === e.exerciseId).flatMap((x) => x.sets)).filter((x) => x.doneAt !== null && x.reps === set.reps);
+  const best = Math.max(0, ...sameReps.map((x) => x.weightKg));
+  if (best > 0 && set.weightKg === best) return `¡Qué nivel! Igualaste tu mejor serie de ${name}.`;
+  if (setIndex === e.sets.length - 1) return `Listo ${name}: ${e.sets.length} series con ${formatKg(set.weightKg)}.`;
+  return state.reaction;
+}

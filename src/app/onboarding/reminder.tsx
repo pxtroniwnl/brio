@@ -43,10 +43,10 @@ export default function ReminderStep() {
         next();
       }}
     >
-      <Card style={styles.row}>
-        <StepButton size={48} text="–" a11y="Menos 15 minutos" onPress={() => set({ time: addMinutes(reminder.time, -15) })} />
+      <Card bordered style={styles.row}>
+        <StepButton size={48} round text="–" a11y="Menos 15 minutos" onPress={() => set({ time: addMinutes(reminder.time, -15) })} />
         <Text variant="tituloXL">{formatTime(reminder.time)}</Text>
-        <StepButton size={48} text="+" a11y="Más 15 minutos" onPress={() => set({ time: addMinutes(reminder.time, 15) })} />
+        <StepButton size={48} round text="+" a11y="Más 15 minutos" onPress={() => set({ time: addMinutes(reminder.time, 15) })} />
       </Card>
       <Text variant="tituloM">Días</Text>
       <View style={styles.days}>
@@ -54,11 +54,11 @@ export default function ReminderStep() {
           <Chip key={label} size={44} round label={label} selected={reminder.days.includes(d)} onPress={() => toggleDay(d)} />
         ))}
       </View>
-      <Card style={styles.row}>
+      <Card bordered style={styles.row}>
         <View style={styles.flex}>
           <Text variant="cuerpoFuerte">Avisarme 15 min antes</Text>
           <Text variant="etiqueta" color={colors.textoSecundario}>
-            Un mensaje corto de Brio, máximo uno al día.
+            Un mensaje corto de Brio
           </Text>
         </View>
         <Switch
@@ -66,7 +66,7 @@ export default function ReminderStep() {
           value={reminder.minutesBefore > 0}
           onValueChange={(on) => set({ minutesBefore: on ? 15 : 0 })}
           trackColor={{ true: colors.principal, false: colors.destacado }}
-          thumbColor={colors.texto}
+          thumbColor={reminder.minutesBefore > 0 ? colors.sobrePrincipal : colors.texto}
         />
       </Card>
     </StepLayout>

@@ -27,12 +27,12 @@ export function OptionList<T extends string>({ options, selected, onSelect }: Pr
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             onPress={() => onSelect(o.value)}
-            style={[styles.option, on && { borderColor: colors.principal }]}
+            style={[styles.option, on && styles.optionOn]}
           >
             <View style={[styles.dot, on && styles.dotOn]} />
             <View>
-              <Text variant="cuerpoFuerte">{o.title}</Text>
-              <Text variant="etiqueta" color={colors.textoSecundario}>
+              <Text variant="cuerpoFuerte" color={on ? colors.sobrePrincipal : colors.texto}>{o.title}</Text>
+              <Text variant="etiqueta" color={on ? colors.sobrePrincipal : colors.textoSecundario}>
                 {o.subtitle}
               </Text>
             </View>
@@ -52,10 +52,12 @@ const styles = StyleSheet.create({
     minHeight: 62,
     paddingHorizontal: space.l,
     borderRadius: radius.m,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.borde,
     backgroundColor: colors.superficie,
   },
-  dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.borde },
-  dotOn: { borderColor: colors.principal, backgroundColor: colors.principal },
+  optionOn: { backgroundColor: colors.principal, borderColor: colors.principal },
+  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textoSecundario },
+  // Selected: a small dark dot, as in Figma.
+  dotOn: { width: 8, height: 8, borderRadius: 4, borderWidth: 0, backgroundColor: colors.sobrePrincipal, marginHorizontal: 7 },
 });

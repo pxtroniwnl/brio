@@ -16,9 +16,9 @@ export default function DaysStep() {
     <StepLayout
       step={2}
       segments={4}
-      brio={{ kind: 'ask', text: 'Con constancia se gana más que con fuerza.' }}
-      question="¿Cuántos días a la semana quieres entrenar?"
-      hint="Lo uso para tu racha semanal. Puedes cambiarlo después."
+      brio={{ kind: 'ask', text: 'Con constancia se gana más que con intensidad. Sin presión.' }}
+      question="¿Cuántos días a la semana puedes entrenar?"
+      hint="Lo uso para tu racha semanal. Puedes cambiarlo cuando quieras."
       onContinue={() => router.push('/onboarding/goal')}
       onSkip={() => router.push('/onboarding/goal')}
     >
@@ -27,10 +27,10 @@ export default function DaysStep() {
           <Chip key={d} size={64} label={String(d)} selected={draft.weeklyGoal === d} onPress={() => update({ weeklyGoal: d })} />
         ))}
       </View>
-      <Card>
+      <Card bordered>
         <Text variant="cuerpoFuerte">Tu meta: {draft.weeklyGoal} entrenos por semana</Text>
         <Text variant="etiqueta" color={colors.textoSecundario}>
-          Si cumples, tu racha sube. Los días de descanso no la rompen.
+          Si cumples, tu racha sube una semana. Si fallas un día, no pasa nada mientras cierres la semana.
         </Text>
       </Card>
     </StepLayout>

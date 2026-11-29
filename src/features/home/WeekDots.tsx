@@ -20,7 +20,7 @@ export function WeekDots({ trained, today }: { trained: Set<number>; today: numb
               style={[
                 styles.dot,
                 on && { backgroundColor: colors.principal },
-                d === today && !on && { borderWidth: 2, borderColor: colors.principal },
+                d === today && !on && { backgroundColor: colors.principal },
               ]}
             >
               {on ? <Ionicons name="checkmark" size={18} color={colors.sobrePrincipal} /> : null}

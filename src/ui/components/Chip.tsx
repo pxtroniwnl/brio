@@ -24,7 +24,7 @@ export function Chip({ label, selected, onPress, size, round }: Props) {
         size ? { width: size, height: size, paddingHorizontal: 0, paddingVertical: 0, alignItems: 'center', justifyContent: 'center', borderRadius: round ? size / 2 : radius.m } : null,
         selected
           ? { backgroundColor: colors.principal, borderColor: colors.principal }
-          : { borderColor: colors.borde },
+          : { borderColor: colors.borde, backgroundColor: colors.superficie },
       ]}
     >
       <Text variant={size ? 'cuerpoFuerte' : 'etiqueta'} color={selected ? colors.sobrePrincipal : colors.texto}>

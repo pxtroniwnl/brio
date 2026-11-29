@@ -8,9 +8,11 @@ export const DEFAULT_PROFILE: Profile = {
   weeklyGoal: 3,
   sex: 'male',
   age: 27,
-  bodyWeightKg: 70,
+  bodyWeightKg: 78,
   unit: 'kg',
-  reminder: { time: '18:30', days: [0, 2, 4], minutesBefore: 15 },
+  reminder: { time: '18:30', days: [0, 2, 4, 5], minutesBefore: 15 },
+  name: null,
+  restDefaultSec: 90,
 };
 
 interface OnboardingState {
@@ -26,7 +28,7 @@ interface OnboardingState {
 export const useOnboarding = create<OnboardingState>((set) => ({
   done: null,
   draft: DEFAULT_PROFILE,
-  sexChosen: false,
+  sexChosen: true,
   update: (patch) => set((s) => ({ draft: { ...s.draft, ...patch } })),
   chooseSex: (sex) => set((s) => ({ draft: { ...s.draft, sex }, sexChosen: true })),
 }));

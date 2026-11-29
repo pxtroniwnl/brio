@@ -167,7 +167,7 @@ export const LLAMA = {
 export const DAILY_MILESTONES = [7, 30, 100, 365];
 
 export interface LlamaAward {
-  kind: 'workout' | 'sets' | 'records' | 'weeklyGoal' | 'comeback' | 'dailyMilestone';
+  kind: 'workout' | 'sets' | 'records' | 'weeklyGoal' | 'comeback' | 'dailyMilestone' | 'muscleLevelUp';
   amount: number;
 }
 

@@ -18,7 +18,7 @@ export default function GoalStep() {
     <StepLayout
       step={3}
       segments={4}
-      brio={{ kind: 'ask', text: 'Cuéntame qué buscas y te ayudo a llegar.' }}
+      brio={{ kind: 'ask', text: 'Cuéntame qué buscas y te doy consejos a tu medida.' }}
       question="¿Cuál es tu objetivo principal?"
       onContinue={() => router.push('/onboarding/reminder')}
       onSkip={() => router.push('/onboarding/reminder')}

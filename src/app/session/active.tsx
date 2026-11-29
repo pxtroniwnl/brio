@@ -116,7 +116,7 @@ export default function ActiveSession() {
           onPress={() => router.back()}
           style={styles.iconButton}
         >
-          <Ionicons name="chevron-down" size={22} color={colors.texto} />
+          <Ionicons name="chevron-back" size={22} color={colors.texto} />
         </Pressable>
         <View style={styles.title}>
           <Text variant="tituloM">{session.name}</Text>
@@ -148,9 +148,11 @@ export default function ActiveSession() {
                 </Text>
               ) : null}
             </View>
-            <Text variant="etiqueta" color={colors.textoSecundario}>
-              {done} de {exercise.sets.length}
-            </Text>
+            <View style={styles.counter}>
+              <Text variant="etiqueta" color={colors.textoSecundario}>
+                {done} de {exercise.sets.length}
+              </Text>
+            </View>
           </View>
           <SetTable
             sets={exercise.sets}
@@ -238,5 +240,6 @@ const styles = StyleSheet.create({
   exerciseHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.s },
   actions: { flexDirection: 'row', gap: space.s, marginTop: space.s },
   bottomRow: { flexDirection: 'row', gap: space.m },
+  counter: { backgroundColor: colors.destacado, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   flex: { flex: 1 },
 });

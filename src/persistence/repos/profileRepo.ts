@@ -19,6 +19,8 @@ export function getProfile(): Profile | null {
     age: row.age,
     unit: row.unit,
     reminder: row.reminder ?? null,
+    name: row.name ?? null,
+    restDefaultSec: row.restDefaultSec,
     bodyWeightKg: weight?.kg ?? 0,
   };
 }

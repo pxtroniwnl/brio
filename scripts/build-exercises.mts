@@ -67,6 +67,8 @@ const NAMES: Record<string, string> = {
   'dumbbell standing overhead press': 'Press militar con mancuernas',
   'smith standing military press': 'Press militar en Smith',
   'dumbbell seated shoulder press': 'Press de hombro sentado',
+  'barbell seated overhead press': 'Press militar sentado con barra',
+  'barbell glute bridge': 'Puente de glúteos con barra',
   'pull-up': 'Dominadas',
   'chin-up': 'Dominadas supinas',
   'chest dip': 'Fondos',

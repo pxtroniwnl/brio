@@ -39,6 +39,7 @@ function hydrate(rows: SessionRow[]): Session[] {
     name: r.name,
     startedAt: r.startedAt,
     endedAt: r.endedAt,
+    routineId: r.routineId,
     exercises: exRows
       .filter((e) => e.sessionId === r.id)
       .map((e) => ({
@@ -53,16 +54,17 @@ function hydrate(rows: SessionRow[]): Session[] {
 
 export function startSession(
   name: string,
-  source: 'free' | 'repeat',
+  source: 'free' | 'repeat' | 'routine',
   plan: SessionExercise[],
+  routineId: number | null = null,
   now = Date.now(),
 ): Session {
   const { id } = db()
     .insert(session)
-    .values({ name, source, startedAt: now })
+    .values({ name, source, startedAt: now, routineId })
     .returning({ id: session.id })
     .get();
-  const started: Session = { id, name, startedAt: now, endedAt: null, exercises: plan };
+  const started: Session = { id, name, startedAt: now, endedAt: null, routineId, exercises: plan };
   saveSession(started);
   return started;
 }

@@ -41,20 +41,32 @@ Márgenes de pantalla 20 (`space.xl`), separación entre bloques 16, radios 12 /
 
 ## Componentes (`src/ui/components`)
 
-| Componente | Frame o patrón en Figma | Notas |
+| Componente | Frame o componente en Figma | Notas |
 |---|---|---|
 | `Text` | Estilos de texto | `variant` = estilo de Figma |
 | `Screen` | Marco 390×844, fondo, botón inferior fijo | `footer` para "Continuar", "Terminar…" |
-| `Button` | "Botón Continuar", "Botón Empezar", "Botón Terminar" | Alto 56; `secondary` = destacado |
-| `Card` | Tarjetas de inicio, sesión y resumen | Color configurable (amarillo, cielo, coral) |
-| `Chip` | "Chip Hombre/Mujer", "Chip kg/lb", días | Píldora; seleccionado = amarillo |
+| `Button` | Componente "Botón" | Píldora; `primary` amarillo, `outline` borde gris, `accent` borde amarillo; alto 56 (46–48 dentro de tarjetas) |
+| `Card` | Tarjetas | Color configurable (superficie, destacado, amarillo, cielo, coral); `bordered` = borde `#303030` |
+| `Chip` | Componente "Chip" | Píldora, o cuadrado/círculo fijo con `size` (días 2–6, L–D) |
+| `Badge` | Componente "Insignia" | "Hoy", "Récord", "Nivel 3", "+2,5 kg", contador "2 de 4" |
 | `Segments` | "Progreso" (encuesta) y "Avance" (sesión) | Segmentos de 6 px |
-| `Stepper` | "Ajustar" con "Botón –" / "Botón +" | 44×44 |
+| `Stepper` / `StepButton` | Componente "Selector numérico" | Botones – / + (cuadrados, o círculos en la hora) |
 | `NumberPicker` | "Cambiar peso" | Hoja inferior; los atajos ±2,5 aplican y cierran (≤ 2 toques) |
-| `BrioAvatar` | Instancia "Brio" | **Provisional**: SVG dibujado a mano. Reemplazar por el asset exportado del frame "Brio" |
-| `ComingSoon` | — | Pestañas de fases futuras |
+| `Header` / `IconButton` | Encabezados de pantallas internas | Botón circular con borde (volver, cerrar, pausar, editar) |
+| `ListRow` / `Tile` | Componente "Fila de lista" | Fila con borde, cuadro de color a la izquierda (iniciales, número, fecha) y chevron |
+| `BrioTip` | Tarjeta cielo con Brio | Consejos y reacciones de Brio |
+| `BrioAvatar` | Componente "Brio" | 4 estados recortados del Figma (`assets/brio/`) |
+| `LevelBar` | Componente "Barra de nivel" | "Fogata · nivel 3 · 1.820 / 3.500" |
+| `AreaChart` | Gráficas de Progreso y Detalle de ejercicio | SVG con relleno, 3 guías y punto final |
+| `BodyMap` / `SingleFigure` | Figura de "Mapa de fuerza" | Frente y espalda, un área tocable por músculo |
+| `DraggableList` | "arrastra para ordenar" | Reordenar rutinas y ejercicios |
+| `Confetti` | Confeti de 7a y 7b | Animación propia (no hay Lottie en el diseño) |
 
-Componentes de flujo (fuera de `ui` porque no se reutilizan): `features/onboarding/OptionList` (opciones de la encuesta), `features/session/SetTable` (tabla Serie/Peso/Reps/Listo), `features/home/WeekDots` (semana L–D).
+Componentes de flujo (fuera de `ui` porque no se reutilizan): `features/onboarding/OptionList` (opciones de la encuesta), `features/onboarding/StepLayout` (encabezado y tarjeta de Brio de la encuesta), `features/session/SetTable` (tabla Serie/Peso/Reps/Listo con estados hecha / siguiente / pendiente), `features/home/WeekDots` (semana L–D).
+
+## Marca
+
+`npm run brand` (`scripts/build_brand.py`) genera desde `assets/brio/` el logo del README, el ícono de la app, el ícono adaptativo de Android (fondo `#121212`, primer plano y monocromo), el splash y el favicon.
 
 ## Cómo se leyó el diseño
 

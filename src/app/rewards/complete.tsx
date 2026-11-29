@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { findRecords, levelFor } from '@/domain/rewards';
 import { formatKg, formatVolume, summarize } from '@/domain/workout';
-import { exerciseName } from '@/persistence/repos/exerciseRepo';
+import { ExerciseLink } from '@/features/exercises/ExerciseLink';
 import { totalLlama } from '@/persistence/repos/rewardsRepo';
 import { getFinishedSessionsSince, getPreviousSameName, getSession } from '@/persistence/repos/sessionRepo';
 import { Badge } from '@/ui/components/Badge';
@@ -71,7 +71,7 @@ export default function WorkoutComplete() {
         {top ? (
           <Card bordered style={styles.recordRow}>
             <View style={styles.flex}>
-              <Text variant="cuerpoFuerte">{exerciseName(top.exerciseId)}</Text>
+              <ExerciseLink id={top.exerciseId} size={40} />
               <Text variant="etiqueta" color={colors.textoSecundario}>
                 {formatKg(top.weightKg)} × {top.reps}
                 {previousBest(top.exerciseId, top.reps) ? ` · antes ${formatKg(previousBest(top.exerciseId, top.reps))}` : ''}

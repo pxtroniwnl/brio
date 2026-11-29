@@ -9,6 +9,8 @@ import type { Profile, Session } from '@/domain/types';
 import { weekStart } from '@/domain/week';
 import { formatKg } from '@/domain/workout';
 import { say } from '@/features/brio/say';
+import { ExerciseLink } from '@/features/exercises/ExerciseLink';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { axisLabels, capitalize, monthName } from '@/features/progress/format';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { getProfile } from '@/persistence/repos/profileRepo';
@@ -101,6 +103,7 @@ export default function ProgressTab() {
         <Card bordered>
           <View style={styles.chartHead}>
             <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={styles.dropdown}>
+              <ExerciseThumb id={selected} size={24} />
               <Text variant="cuerpoFuerte" color={colors.sobrePrincipal}>
                 {exerciseName(selected)}
               </Text>
@@ -162,9 +165,13 @@ export default function ProgressTab() {
           <Text variant="etiqueta" color={colors.sobrePrincipal}>
             Estancado
           </Text>
-          <Text variant="tituloM" color={colors.sobrePrincipal}>
-            {stalled ? exerciseName(stalled) : 'Ninguno'}
-          </Text>
+          {stalled ? (
+            <ExerciseLink id={stalled} size={32} variant="tituloM" color={colors.sobrePrincipal} />
+          ) : (
+            <Text variant="tituloM" color={colors.sobrePrincipal}>
+              Ninguno
+            </Text>
+          )}
           <Text variant="etiqueta" color={colors.sobrePrincipal}>
             {stalled ? `hace ${weeksWithoutImproving(sessions, stalled, now)} semanas` : '¡Todo avanza!'}
           </Text>
@@ -189,6 +196,7 @@ export default function ProgressTab() {
                 }}
                 style={styles.option}
               >
+                <ExerciseThumb id={item} size={40} />
                 <Text variant="cuerpoFuerte" color={item === selected ? colors.principal : colors.texto}>
                   {exerciseName(item)}
                 </Text>
@@ -237,5 +245,5 @@ const styles = StyleSheet.create({
     padding: space.xl,
     gap: space.m,
   },
-  option: { paddingVertical: space.m },
+  option: { paddingVertical: space.s, flexDirection: 'row', alignItems: 'center', gap: space.m },
 });

@@ -1,7 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { ExerciseAnimation } from '@/features/exercises/ExerciseAnimation';
 import { useRoutineDraft } from '@/features/routines/draft';
 import { getExercise } from '@/persistence/repos/exerciseRepo';
 import { Button } from '@/ui/components/Button';
@@ -33,15 +33,7 @@ export default function ExerciseHowTo() {
       }
     >
       <Header title={e.name} />
-      <Card bordered style={styles.media}>
-        <View style={styles.play}>
-          <Ionicons name="play" size={22} color={colors.sobrePrincipal} />
-        </View>
-        <Text variant="cuerpoFuerte">Animación del ejercicio</Text>
-        <Text variant="etiqueta" color={colors.textoSecundario}>
-          GIF © Gym visual · requiere licencia
-        </Text>
-      </Card>
+      <ExerciseAnimation id={e.id} />
       <Text variant="tituloM">Músculos</Text>
       <View style={styles.chips}>
         {muscles.map((m, i) => (
@@ -74,15 +66,6 @@ export default function ExerciseHowTo() {
 }
 
 const styles = StyleSheet.create({
-  media: { height: 200, alignItems: 'center', justifyContent: 'center', gap: space.s },
-  play: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.principal,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
   primary: { backgroundColor: colors.coral, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
   steps: { gap: space.m, padding: space.l },

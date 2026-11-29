@@ -22,7 +22,7 @@ export default function About() {
       <Card bordered>
         <Text variant="cuerpoFuerte">Ejercicios</Text>
         <Text variant="etiqueta" color={colors.textoSecundario}>
-          Textos de hasaneyldrm/exercises-dataset (licencia MIT). Las animaciones son © Gym visual y no se incluyen.
+          Textos de hasaneyldrm/exercises-dataset (licencia MIT). Fotos de yuhonas/free-exercise-db (dominio público, Unlicense). Las animaciones de Gym visual no se incluyen.
         </Text>
       </Card>
       <Card bordered onPress={() => Linking.openURL('https://strengthlevel.com/strength-standards')}>

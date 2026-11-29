@@ -6,6 +6,7 @@ import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-nati
 
 import type { RoutineExercise } from '@/domain/types';
 import { formatKg } from '@/domain/workout';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { useRoutineDraft } from '@/features/routines/draft';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { deleteRoutine, getRoutine, saveRoutine } from '@/persistence/repos/routineRepo';
@@ -92,6 +93,13 @@ export default function EditRoutine() {
             <View {...handle} style={styles.handle} accessibilityLabel="Arrastrar para ordenar">
               <MaterialCommunityIcons name="drag-vertical" size={22} color={colors.textoSecundario} />
             </View>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${exerciseName(e.exerciseId)}: ver cómo se hace`}
+              onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}
+            >
+              <ExerciseThumb id={e.exerciseId} size={44} />
+            </Pressable>
             <Pressable accessibilityRole="button" accessibilityHint="Cambiar series, reps y peso" onPress={() => setEditing(i)} style={styles.flex}>
               <Text variant="cuerpoFuerte">{exerciseName(e.exerciseId)}</Text>
               <Text variant="etiqueta" color={colors.textoSecundario}>

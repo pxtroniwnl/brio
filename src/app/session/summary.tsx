@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { findRecords } from '@/domain/rewards';
 import { formatKg, formatVolume, MIN_SETS_FOR_VALID_WORKOUT, summarize } from '@/domain/workout';
+import { ExerciseLink } from '@/features/exercises/ExerciseLink';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { getFinishedSessionsSince, getPreviousSameName, getSession } from '@/persistence/repos/sessionRepo';
 import { BrioAvatar } from '@/ui/components/BrioAvatar';
@@ -80,7 +82,7 @@ export default function Summary() {
           <View style={styles.trophy}>
             <Ionicons name="trophy-outline" size={20} color={colors.principal} />
           </View>
-          <View>
+          <View style={styles.flex}>
             <Text variant="etiqueta" color={colors.sobrePrincipal}>
               Nuevo récord
             </Text>
@@ -88,6 +90,9 @@ export default function Summary() {
               {exerciseName(best.exerciseId)} · {formatKg(best.weightKg)} × {best.reps}
             </Text>
           </View>
+          <Pressable accessibilityRole="link" accessibilityLabel="Ver cómo se hace" onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: best.exerciseId } })}>
+            <ExerciseThumb id={best.exerciseId} size={44} />
+          </Pressable>
         </Card>
       ) : null}
 
@@ -97,7 +102,10 @@ export default function Summary() {
           <Line label="Volumen" value={signed(sum.vsPrevious.volumeKg, formatVolume)} />
           <Line label="Duración" value={signed(sum.vsPrevious.durationMin, (v) => `${v} min`)} />
           {sum.vsPrevious.exercises.map((e) => (
-            <Line key={e.exerciseId} label={exerciseName(e.exerciseId)} value={signed(e.deltaKg, formatKg)} />
+            <View key={e.exerciseId} style={styles.line}>
+              <ExerciseLink id={e.exerciseId} size={28} variant="cuerpo" />
+              <Text variant="cuerpoFuerte">{signed(e.deltaKg, formatKg)}</Text>
+            </View>
           ))}
         </Card>
       ) : null}
@@ -139,5 +147,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  line: { flexDirection: 'row', justifyContent: 'space-between' },
+  line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.s },
 });

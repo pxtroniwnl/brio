@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { useRoutineDraft } from '@/features/routines/draft';
 import { useSession } from '@/features/session/store';
 import { CATEGORIES, searchExercises } from '@/persistence/repos/exerciseRepo';
@@ -69,6 +70,7 @@ export default function PickExercises() {
           const on = selected.includes(item.id);
           return (
             <View style={[styles.item, on && styles.itemOn]}>
+              <ExerciseThumb id={item.id} size={48} />
               <Pressable
                 style={styles.flex}
                 accessibilityRole="button"

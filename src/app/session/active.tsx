@@ -5,6 +5,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { findRecords } from '@/domain/rewards';
 import { formatKg, lastTimeLabel } from '@/domain/workout';
 import { rescheduleReminders } from '@/features/profile/reminders';
+import { ExerciseLink } from '@/features/exercises/ExerciseLink';
 import { settleSession } from '@/features/rewards/finish';
 import { SetTable } from '@/features/session/SetTable';
 import { vibrateRestEnd } from '@/features/session/restAlarm';
@@ -146,7 +147,7 @@ export default function ActiveSession() {
         <Card bordered>
           <View style={styles.exerciseHead}>
             <View style={styles.flex}>
-              <Text variant="tituloL">{info.name}</Text>
+              <ExerciseLink id={exercise.exerciseId} size={44} variant="tituloL" />
               {lastTime ? (
                 <Text variant="etiqueta" color={colors.textoSecundario}>
                   La vez pasada: {lastTime}
@@ -211,7 +212,7 @@ export default function ActiveSession() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             {next ? 'Sigue' : 'Agregar'}
           </Text>
-          <Text variant="tituloM">{nextInfo?.name ?? '+ Ejercicio'}</Text>
+          {next && nextInfo ? <ExerciseLink id={next.exerciseId} size={32} variant="tituloM" /> : <Text variant="tituloM">+ Ejercicio</Text>}
           {next ? (
             <Text variant="etiqueta" color={colors.textoSecundario}>
               {next.sets.length} × {next.sets[0]?.reps ?? 0} · {formatKg(next.sets[0]?.weightKg ?? 0)}

@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import type { Routine, Session } from '@/domain/types';
 import { weekdayName } from '@/domain/week';
 import { formatKg } from '@/domain/workout';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { useSession } from '@/features/session/store';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { getRoutine } from '@/persistence/repos/routineRepo';
@@ -12,7 +13,7 @@ import { getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { Header, IconButton } from '@/ui/components/Header';
-import { ListRow, Tile, tileColor } from '@/ui/components/ListRow';
+import { ListRow } from '@/ui/components/ListRow';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
 import { colors, space } from '@/ui/tokens';
@@ -63,7 +64,7 @@ export default function RoutineDetail() {
             key={`${e.exerciseId}-${i}`}
             title={exerciseName(e.exerciseId)}
             subtitle={`${e.sets} × ${e.reps} · ${formatKg(e.weightKg)}`}
-            left={<Tile label={String(i + 1)} color={tileColor(i)} size={32} />}
+            left={<ExerciseThumb id={e.exerciseId} size={48} />}
             onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}
           />
         ))}

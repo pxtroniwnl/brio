@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { Goal, Session } from '@/domain/types';
 import { formatTime, nextReminderAt, weekdayIndex, weekdayName } from '@/domain/week';
 import { formatKg, formatVolume } from '@/domain/workout';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { type HomeData, useHomeData } from '@/features/home/useHomeData';
 import { WeekDots } from '@/features/home/WeekDots';
 import { applyTemplate, TEMPLATES } from '@/features/routines/templates';
@@ -156,10 +157,18 @@ export default function Home() {
 
       <SectionHeader title="Tus números" link="Ver progreso" onPress={() => router.navigate('/progress')} />
       <View style={styles.numbers}>
-        <Card color={colors.coral} style={styles.flex}>
-          <Text variant="cuerpoFuerte" color={colors.sobreAcento}>
-            Último récord
-          </Text>
+        <Card
+          color={colors.coral}
+          style={styles.flex}
+          accessibilityLabel="Ver cómo se hace el ejercicio del último récord"
+          onPress={data.lastRecord ? () => router.push({ pathname: '/exercise/[id]', params: { id: data.lastRecord!.exerciseId } }) : undefined}
+        >
+          <View style={styles.recordHead}>
+            <Text variant="cuerpoFuerte" color={colors.sobreAcento} style={styles.flex}>
+              Último récord
+            </Text>
+            {data.lastRecord ? <ExerciseThumb id={data.lastRecord.exerciseId} size={30} /> : null}
+          </View>
           <Text variant="cifra" color={colors.sobreAcento}>
             {data.lastRecord ? formatKg(data.lastRecord.weightKg) : '—'}
           </Text>
@@ -233,6 +242,7 @@ const styles = StyleSheet.create({
   cta: { marginTop: space.s },
   week: { gap: space.m, padding: space.l },
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.s },
+  recordHead: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   numbers: { flexDirection: 'row', gap: space.m, alignItems: 'flex-start' },
   bell: {
     width: 40,

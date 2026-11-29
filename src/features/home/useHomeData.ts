@@ -1,11 +1,12 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { findRecords, weeklyStreak } from '@/domain/rewards';
+import { dailyStreak, findRecords, weeklyStreak } from '@/domain/rewards';
 import type { Profile, Routine, Session } from '@/domain/types';
 import { trainedDaysThisWeek, weekdayIndex, weekStart } from '@/domain/week';
 import { sessionVolume } from '@/domain/workout';
 import { getProfile } from '@/persistence/repos/profileRepo';
+import { totalLlama } from '@/persistence/repos/rewardsRepo';
 import { listRoutines } from '@/persistence/repos/routineRepo';
 import { getActiveSession, getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 
@@ -23,6 +24,8 @@ export interface HomeData {
   prevWeekVolumeKg: number;
   lastRecord: { exerciseId: string; weightKg: number; reps: number; deltaKg: number } | null;
   daysSinceLast: number | null;
+  llama: number;
+  dailyStreak: number;
 }
 
 const DAY = 24 * 3600 * 1000;
@@ -69,6 +72,8 @@ function load(now = Date.now()): HomeData {
     prevWeekVolumeKg: volume(prevWeek, thisWeek),
     lastRecord,
     daysSinceLast: last ? Math.floor((now - last.startedAt) / DAY) : null,
+    llama: totalLlama(),
+    dailyStreak: dailyStreak(sessions, now).current,
   };
 }
 

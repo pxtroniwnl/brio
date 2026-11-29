@@ -66,6 +66,7 @@ export default function RootLayout() {
           <Stack.Screen name="exercise/new" />
           <Stack.Screen name="routines/[id]" />
           <Stack.Screen name="routines/edit" />
+          <Stack.Screen name="routines/templates" />
           <Stack.Screen name="progress/map" />
           <Stack.Screen name="progress/muscle/[id]" />
           <Stack.Screen name="progress/exercise/[id]" />

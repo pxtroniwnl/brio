@@ -80,7 +80,7 @@ export default function WorkoutComplete() {
             <Badge label="Récord" color={colors.coral} />
           </Card>
         ) : null}
-        <Card bordered>
+        <Card bordered accessibilityLabel="Ver logros" onPress={() => router.push('/achievements')}>
           <Text variant="tituloL" color={colors.principal}>
             +{formatInt(Number(p.llama ?? 0))} llama
           </Text>

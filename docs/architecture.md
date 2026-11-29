@@ -56,6 +56,8 @@ erDiagram
   profile ||--o{ body_weight : "historial de peso"
   session ||--o{ session_exercise : tiene
   session_exercise ||--o{ workout_set : tiene
+  routine ||--o{ routine_exercise : tiene
+  routine ||--o{ session : "se entrena en"
   profile {
     int id PK "siempre 1"
     text goal
@@ -99,7 +101,11 @@ erDiagram
 - "Entreno válido" no se guarda: se deriva (`isValidWorkout`), así cambiar el mínimo no requiere migrar datos.
 - El descanso por defecto de un ejercicio es el `rest_sec` de su última vez.
 - **Biblioteca de ejercicios:** no está en SQLite. Es `src/persistence/exercises.es.json` (≈ 900 KB, 1.319 ejercicios), generado por `scripts/build-exercises.mts` desde [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset). Solo texto MIT; nada de imágenes ni GIF (© Gym visual). Ver [ADR 0005](adr/0005-dataset-sin-media.md).
-- Tablas de fases futuras (rutinas, récords, logros, recompensas) se agregan con su migración cuando se construyan.
+- `routine` / `routine_exercise`: rutinas ilimitadas con días planeados y series × reps × peso.
+- `custom_exercise`: ejercicios propios (ids `c:<n>`), mezclados con la biblioteca en `exerciseRepo`.
+- `llama_event`: libro de llama. Se paga al cerrar cada entreno (`features/rewards/finish.ts`) y nunca se recalcula, así editar historial no quita llama (PRD).
+- `kv`: estado pequeño (historial de frases para no repetir, sesiones ya liquidadas, niveles de músculo pagados, fechas de último respaldo/peso, métricas de prueba).
+- Récords, rachas, medallas, tendencia y mapa **no se guardan**: se derivan del historial con las funciones de `src/domain`.
 
 ### Migraciones
 
@@ -115,12 +121,24 @@ src/
     _layout.tsx        fuentes, base de datos, gate de encuesta
     onboarding/        portada + 5 pasos
     (tabs)/            Inicio, Rutinas, Progreso, Perfil
-    session/           active, pick-exercise (modal), summary
-  domain/              types.ts, workout.ts, week.ts + pruebas
+    session/           active, summary
+    rewards/           complete (7a), level (7b)
+    routines/          [id] (5b), edit (5c)
+    exercise/          pick (5d), [id] (5e), new (ejercicio propio)
+    progress/          map (4c), muscle/[id] (4d), exercise/[id] (4b)
+    profile/           edit, reminder, data (respaldo e importación), about, stats (oculta)
+    history.tsx (2c), achievements.tsx (7c)
+  domain/              types, workout, week, rewards (récords, rachas, llama, niveles),
+                       phrases, progress (tendencia), strength (mapa), medals, csvImport + pruebas
   features/
     onboarding/        store, StepLayout, OptionList
     home/              useHomeData, WeekDots
-    session/           store, SetTable, restAlarm
+    session/           store (sesión en curso, pausa, reacción de Brio), SetTable, restAlarm
+    rewards/           finish (liquida llama, nivel, músculos)
+    brio/              say (frases sin repetir)
+    routines/          draft (editor), templates (plantillas)
+    progress/          format, useStrength
+    profile/           reminders (avisos locales), importCsv, labels
   persistence/
     db/                schema, client, useDatabase, migrations/
     repos/             profileRepo, sessionRepo, exerciseRepo
@@ -145,9 +163,11 @@ docs/                  PRD, arquitectura, design system, ADRs
 | `npm test` | Reglas de dominio (Jest) |
 | `npx expo export --platform android` | Que el bundle compile (SQL, JSON, rutas) |
 
+## Avisos y archivos
+
+- `features/profile/reminders.ts` reprograma las notificaciones locales al abrir la app, al terminar un entreno y al cambiar ajustes: aviso del gym solo los días elegidos mientras la semana no esté cumplida (máx. 1 al día), recordatorio mensual de exportar y de actualizar el peso. La alarma del descanso se respeta.
+- Respaldo: `backupRepo.exportAll/importAll` (JSON con todas las tablas, en una transacción). Importación de Hevy/Strong: `domain/csvImport` lee el CSV; `features/profile/importCsv` empareja nombres (alias + nombre en inglés del dataset), crea propios los desconocidos y salta duplicados (misma fecha y ejercicios).
+
 ## Fases
 
-1. **Registro** (hecha): encuesta, inicio, sesión libre, repetir última, check de un toque, descanso, resumen.
-2. **Rutinas y biblioteca:** CRUD de rutinas, guardar sesión como rutina, detalle de ejercicio, ejercicios propios, Perfil, recordatorio diario, exportar/importar JSON.
-3. **Recompensas:** llama, niveles, rachas, comodín, récords, medallas, frases y estados de Brio.
-4. **Progreso:** historial, detalle de ejercicio, tendencia, mapa de fuerza (con estándares verificados), importar CSV de Hevy/Strong, estadísticas de prueba.
+Las cuatro fases del plan (registro, rutinas, recompensas, progreso) están construidas con las 24 pantallas de Figma. Pendiente: probar en teléfono con los 5 testers.

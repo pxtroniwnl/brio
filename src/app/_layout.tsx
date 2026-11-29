@@ -10,7 +10,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { setDisplayUnit } from '@/domain/workout';
 import { useOnboarding } from '@/features/onboarding/store';
+import { rescheduleReminders } from '@/features/profile/reminders';
 import { useSession } from '@/features/session/store';
 import { useDatabase } from '@/persistence/db/useDatabase';
 import { getProfile } from '@/persistence/repos/profileRepo';
@@ -27,7 +29,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!db.success || !fontsLoaded) return;
-    useOnboarding.setState({ done: getProfile() !== null });
+    const profile = getProfile();
+    setDisplayUnit(profile?.unit ?? 'kg');
+    useOnboarding.setState({ done: profile !== null });
+    void rescheduleReminders();
     useSession.getState().resume();
     void SplashScreen.hideAsync();
   }, [db.success, fontsLoaded]);
@@ -51,6 +56,21 @@ export default function RootLayout() {
           <Stack.Screen name="session/active" options={{ gestureEnabled: false }} />
           <Stack.Screen name="rewards/complete" options={{ gestureEnabled: false, animation: "fade" }} />
           <Stack.Screen name="rewards/level" options={{ gestureEnabled: false, animation: "fade" }} />
+          <Stack.Screen name="achievements" />
+          <Stack.Screen name="history" />
+          <Stack.Screen name="exercise/[id]" />
+          <Stack.Screen name="exercise/pick" />
+          <Stack.Screen name="exercise/new" />
+          <Stack.Screen name="routines/[id]" />
+          <Stack.Screen name="routines/edit" />
+          <Stack.Screen name="progress/map" />
+          <Stack.Screen name="progress/muscle/[id]" />
+          <Stack.Screen name="progress/exercise/[id]" />
+          <Stack.Screen name="profile/edit" />
+          <Stack.Screen name="profile/reminder" />
+          <Stack.Screen name="profile/data" />
+          <Stack.Screen name="profile/about" />
+          <Stack.Screen name="profile/stats" />
           <Stack.Screen name="session/summary" options={{ gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!done}>

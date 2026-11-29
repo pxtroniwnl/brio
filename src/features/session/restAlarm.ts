@@ -21,7 +21,7 @@ export async function scheduleRestEnd(seconds: number): Promise<void> {
   );
   if (!granted) return; // Foreground haptics still work.
   scheduledId = await Notifications.scheduleNotificationAsync({
-    content: { title: 'Brio', body: '¡Descanso listo! Vamos por la siguiente serie.' },
+    content: { title: 'Brio', body: '¡Descanso listo! Vamos por la siguiente serie.', data: { kind: 'rest' } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds },
   });
 }

@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { findRecords } from '@/domain/rewards';
 import { formatKg, lastTimeLabel } from '@/domain/workout';
+import { rescheduleReminders } from '@/features/profile/reminders';
 import { settleSession } from '@/features/rewards/finish';
 import { SetTable } from '@/features/session/SetTable';
 import { vibrateRestEnd } from '@/features/session/restAlarm';
@@ -81,6 +82,7 @@ export default function ActiveSession() {
     }
     const id = s.finish()!;
     const r = settleSession(id);
+    void rescheduleReminders();
     router.replace({
       pathname: '/session/summary',
       params: { id: String(id), llama: String(r.llama), level: String(r.levelUp ?? ''), week: String(r.weekStreak ?? '') },

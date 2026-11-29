@@ -4,7 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import type { WeightUnit } from '@/domain/types';
 import { StepLayout } from '@/features/onboarding/StepLayout';
 import { useOnboarding } from '@/features/onboarding/store';
+import { setDisplayUnit } from '@/domain/workout';
+import { enableReminders } from '@/features/profile/reminders';
 import { saveProfile } from '@/persistence/repos/profileRepo';
+import { setKv } from '@/persistence/repos/rewardsRepo';
 import { BrioAvatar } from '@/ui/components/BrioAvatar';
 import { Card } from '@/ui/components/Card';
 import { Chip } from '@/ui/components/Chip';
@@ -31,6 +34,10 @@ export default function BodyStep() {
       canContinue={sexChosen}
       onContinue={() => {
         saveProfile(draft);
+        setKv('installedAt', Date.now());
+        setKv('lastWeightAt', Date.now());
+        setDisplayUnit(draft.unit);
+        if (draft.reminder) void enableReminders();
         useOnboarding.setState({ done: true });
         router.replace('/');
       }}

@@ -56,26 +56,41 @@ Márgenes de pantalla 20 (`space.xl`), separación entre bloques 16, radios 12 /
 
 Componentes de flujo (fuera de `ui` porque no se reutilizan): `features/onboarding/OptionList` (opciones de la encuesta), `features/session/SetTable` (tabla Serie/Peso/Reps/Listo), `features/home/WeekDots` (semana L–D).
 
-## Pantallas implementadas
+## Cómo se leyó el diseño
+
+El MCP de Figma (plan Starter) se quedó sin cuota, así que el diseño se capturó desde la vista pública del archivo: cada frame en modo prototipo a 2x (`design/*.png`, fuera de git, se regenera) y el componente Brio desde la página "Sistema de diseño" a 3x, recortado con fondo transparente en `assets/brio/` (feliz, con ganas, orgulloso, te extraña).
+
+## Pantallas (todas las de Figma)
 
 | Frame Figma | Ruta |
 |---|---|
 | 0 · Portada | `src/app/onboarding/index.tsx` |
-| 1a · Encuesta experiencia | `onboarding/experience.tsx` |
-| 1b · Encuesta días | `onboarding/days.tsx` |
-| 1c · Encuesta objetivo | `onboarding/goal.tsx` |
-| 1d · Encuesta recordatorio | `onboarding/reminder.tsx` |
-| 1e · Encuesta tu cuerpo | `onboarding/body.tsx` |
-| 2 · Inicio / 2b · Inicio vacío | `(tabs)/index.tsx` |
-| 3 · Sesión en curso | `session/active.tsx` |
-| 3b · Resumen de sesión | `session/summary.tsx` |
+| 1a–1e · Encuesta | `src/app/onboarding/{experience,days,goal,reminder,body}.tsx` |
+| 2 · Inicio / 2b · Inicio vacío | `src/app/(tabs)/index.tsx` |
+| 2c · Historial | `src/app/history.tsx` |
+| 3 · Sesión en curso | `src/app/session/active.tsx` |
+| 3b · Resumen de sesión | `src/app/session/summary.tsx` |
+| 4 · Progreso | `src/app/(tabs)/progress.tsx` |
+| 4b · Detalle de ejercicio | `src/app/progress/exercise/[id].tsx` |
+| 4c · Mapa de fuerza | `src/app/progress/map.tsx` |
+| 4d · Detalle de músculo | `src/app/progress/muscle/[id].tsx` |
+| 5 · Rutinas | `src/app/(tabs)/routines.tsx` |
+| 5b · Detalle de rutina | `src/app/routines/[id].tsx` |
+| 5c · Editar rutina | `src/app/routines/edit.tsx` |
+| 5d · Agregar ejercicio | `src/app/exercise/pick.tsx` |
+| 5e · Cómo se hace | `src/app/exercise/[id].tsx` |
+| 6 · Perfil y ajustes | `src/app/(tabs)/profile.tsx` |
+| 7a · Entreno completo | `src/app/rewards/complete.tsx` |
+| 7b · Subiste de nivel | `src/app/rewards/level.tsx` |
+| 7c · Logros | `src/app/achievements.tsx` |
 
-### Estado de la réplica
+Pantallas sin frame en Figma, hechas con los mismos componentes: editar perfil, recordatorio, tus datos (respaldo/importar), sobre Brio, estadísticas de prueba (oculta) y crear ejercicio propio.
 
-La UI sigue Figma 1 a 1, incluso donde choca con el PRD (p. ej. no hay "Entrenar ahora"; "Crear mi propia rutina" abre una sesión libre hasta que existan rutinas). Lo que falta:
+### Diferencias que quedan con Figma
 
-- **Brio:** `BrioAvatar` sigue siendo provisional; hay que reemplazarlo por el asset exportado del componente "Brio".
-- **Medidas finas** (radios, paddings, tamaños de Brio) de 0, 1a–1e, 3 y 3b: se tomaron de la estructura del archivo, no de capturas; hay que ajustarlas contra los PNG exportados.
-- **"Hola, {nombre}" y el avatar con inicial:** la encuesta de Figma no pide nombre.
-- **Sin datos todavía, pero con su lugar en el diseño:** "Último récord", "Récords" y "Nuevo récord" (fase 3), streak en "Esta semana" (fase 3), plantilla "Recomendado para ti" (fase 2).
-- **Sesión:** faltan el botón pausar y la tarjeta "Reacción de Brio" (fase 3).
+- **Entrada al mapa de fuerza:** Figma no muestra desde dónde se abre; Progreso tiene una fila "Mapa de fuerza".
+- **Figura del mapa:** SVG propio que imita la silueta de Figma (los vectores originales no se pudieron exportar).
+- **Confeti:** animación propia; no hay archivo Lottie en el diseño.
+- **1a:** en Figma las opciones se salen por la derecha (el frame de opciones mide 390); aquí respetan el margen como en 1c.
+- **Nombre en "Hola, …":** la encuesta no lo pide; se escribe en Perfil.
+- **Web:** los toques del mapa usan `onPress` de react-native-svg, que en navegador muestra un aviso; en el teléfono funciona.

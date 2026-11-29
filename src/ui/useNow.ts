@@ -15,3 +15,6 @@ export const formatClock = (totalSec: number): string => {
   const s = Math.max(0, Math.round(totalSec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+
+/** Computes a value once per mount (screens that snapshot data and the clock when opened). */
+export const useOnce = <T,>(compute: () => T): T => useState(compute)[0];

@@ -6,6 +6,7 @@ import { DEFAULT_REST_SEC, formatKg, repeatPlan } from '@/domain/workout';
 import { say } from '@/features/brio/say';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { getProfile } from '@/persistence/repos/profileRepo';
+import { getKv, setKv } from '@/persistence/repos/rewardsRepo';
 import {
   deleteSession,
   getActiveSession,
@@ -33,6 +34,8 @@ interface SessionState {
   pausedMs: number;
   /** Brio's reaction to the last checked set. */
   reaction: string | null;
+  /** When the last rest ended, to time how long logging the next set takes (PRD metric). */
+  lastRestEnd: number | null;
   startRoutine: (r: Routine) => void;
   togglePause: () => void;
   /** Loads an unfinished session left by a closed app. */
@@ -69,7 +72,7 @@ export const useSession = create<SessionState>((set, get) => {
 
   const stopRest = () => {
     void cancelRestEnd();
-    set({ rest: null });
+    set({ rest: null, lastRestEnd: Date.now() });
   };
 
   const fresh = (session: Session | null) => ({
@@ -79,6 +82,7 @@ export const useSession = create<SessionState>((set, get) => {
     pausedAt: null,
     pausedMs: 0,
     reaction: null,
+    lastRestEnd: null,
     history: session ? getFinishedSessionsSince(0) : [],
   });
   const defaultRest = () => getProfile()?.restDefaultSec ?? DEFAULT_REST_SEC;
@@ -150,6 +154,7 @@ export const useSession = create<SessionState>((set, get) => {
         };
       });
       if (checked) {
+        recordSetTime(get().lastRestEnd, now);
         set({ rest: { endsAt: now + restSec * 1000, totalSec: restSec }, reaction: reactTo(get(), setIndex) });
         void scheduleRestEnd(restSec);
       } else {
@@ -219,4 +224,10 @@ function reactTo(state: SessionState, setIndex: number): string | null {
   if (best > 0 && set.weightKg === best) return `¡Qué nivel! Igualaste tu mejor serie de ${name}.`;
   if (setIndex === e.sets.length - 1) return `Listo ${name}: ${e.sets.length} series con ${formatKg(set.weightKg)}.`;
   return state.reaction;
+}
+
+/** Seconds from the end of a rest to the next check, if it happened within 2 minutes. */
+function recordSetTime(lastRestEnd: number | null, now: number) {
+  if (lastRestEnd === null || now - lastRestEnd > 120000) return;
+  setKv('stats:setSeconds', [...getKv<number[]>('stats:setSeconds', []), (now - lastRestEnd) / 1000].slice(-300));
 }

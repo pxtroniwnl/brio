@@ -192,11 +192,12 @@ Puntos: Principiante 1, Intermedio 2, Avanzado 3, Élite 4, con valores intermed
 
 ### Estándares iniciales (veces tu peso corporal)
 
-Valores aproximados de memoria, **a verificar con una fuente antes de programar** [S]. Debajo del umbral de Intermedio el nivel es Principiante.
+**Verificado el 29 nov 2026:** la app usa las tablas de Strength Level (comunidad completa, ~7 M levantamientos), que reemplazan los valores aproximados de abajo. Fuente y tabla completa de 22 ejercicios en `src/domain/strength.ts` y [ADR 0006](adr/0006-estandares-strength-level.md). Debajo del umbral de Intermedio el nivel es Principiante.
 
 | Ejercicio | Hombres: Intermedio / Avanzado / Élite | Mujeres: Intermedio / Avanzado / Élite |
 |---|---|---|
-| Sentadilla | 1,25 / 1,75 / 2,5 | 0,9 / 1,25 / 1,75 |
+| Sentadilla (antes, de memoria) | 1,25 / 1,75 / 2,5 | 0,9 / 1,25 / 1,75 |
+| Sentadilla (Strength Level) | 1,75 / 2,25 / 2,75 | 1,25 / 1,75 / 2,25 |
 | Peso muerto | 1,5 / 2,0 / 2,75 | 1,1 / 1,6 / 2,2 |
 | Press de banca | 1,0 / 1,5 / 2,0 | 0,6 / 0,9 / 1,25 |
 | Press militar | 0,65 / 0,9 / 1,2 | 0,4 / 0,6 / 0,8 |

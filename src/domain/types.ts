@@ -34,6 +34,8 @@ export interface Exercise {
   bodyPart: string;
   equipment: string;
   steps: string[];
+  /** Dataset's English name (library only), for CSV imports. */
+  en?: string;
 }
 
 export interface WorkoutSet {

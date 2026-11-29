@@ -149,7 +149,7 @@ export default function Home() {
       </Card>
 
       <SectionHeader title="Esta semana" link="Ver historial" onPress={() => router.push('/history')} />
-      <Card bordered style={styles.week}>
+      <Card bordered style={styles.week} accessibilityLabel="Ver logros y racha" onPress={() => router.push('/achievements')}>
         <WeekDots trained={trainedDays} today={weekdayIndex(now)} />
         <Text>{weekText(data, goal)}</Text>
       </Card>

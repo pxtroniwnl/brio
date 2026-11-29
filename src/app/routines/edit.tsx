@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -87,16 +88,16 @@ export default function EditRoutine() {
         rowHeight={74}
         onReorder={(exercises) => d.set({ exercises })}
         renderItem={(e, i, handle) => (
-          <Pressable accessibilityRole="button" onPress={() => setEditing(i)} style={styles.row}>
+          <View style={styles.row}>
             <View {...handle} style={styles.handle} accessibilityLabel="Arrastrar para ordenar">
-              <Ionicons name="reorder-two" size={20} color={colors.textoSecundario} />
+              <MaterialCommunityIcons name="drag-vertical" size={22} color={colors.textoSecundario} />
             </View>
-            <View style={styles.flex}>
+            <Pressable accessibilityRole="button" accessibilityHint="Cambiar series, reps y peso" onPress={() => setEditing(i)} style={styles.flex}>
               <Text variant="cuerpoFuerte">{exerciseName(e.exerciseId)}</Text>
               <Text variant="etiqueta" color={colors.textoSecundario}>
                 {e.sets} series · {e.reps} reps · {formatKg(e.weightKg)}
               </Text>
-            </View>
+            </Pressable>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Quitar ${exerciseName(e.exerciseId)}`}
@@ -105,7 +106,7 @@ export default function EditRoutine() {
             >
               <Ionicons name="trash-outline" size={20} color={colors.coral} />
             </Pressable>
-          </Pressable>
+          </View>
         )}
       />
       <Pressable

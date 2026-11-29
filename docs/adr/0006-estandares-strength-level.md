@@ -1,0 +1,6 @@
+# 0006 · Estándares de fuerza de Strength Level
+
+- **Estado:** aceptada (29 nov 2026)
+- **Contexto:** el PRD marcaba los estándares del mapa como "de memoria, a verificar" y lo señalaba como el mayor riesgo (niveles injustos).
+- **Decisión:** usar las tablas de proporción 1RM ÷ peso corporal de Strength Level ("Entire Community", https://strengthlevel.com/strength-standards/<ejercicio>/kg), construidas con ~7 millones de levantamientos; su "Intermedio" es "más fuerte que el 50 % de quienes registran". Se toman Intermedio, Avanzado y Élite para 22 ejercicios del dataset. Dominadas y fondos quedan fuera (la fuente da repeticiones, no proporción). El dataset no tiene hip thrust con barra; el press militar es sentado y se evalúa con la tabla de press de pie (anotado en el código). Mancuernas: estándar por mancuerna. "Prefiero no decir" usa el promedio de ambas tablas. El ajuste por edad del PRD (+1 %/año desde 40) se mantiene como supuesto.
+- **Consecuencias:** los umbrales son más exigentes que los de memoria (p. ej. sentadilla hombres Intermedio 1,75× en vez de 1,25×): más gente verá "Principiante" al inicio. Revisar con los 5 testers; los números viven en una sola tabla con pruebas.

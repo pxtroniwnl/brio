@@ -165,3 +165,20 @@ export function getLastEntryOf(exerciseId: string): SessionExercise | null {
   }
   return null;
 }
+
+/** Inserts a finished session from a CSV import (source "import": no llama, no streak credit). */
+export function saveImportedSession(s: Omit<Session, 'id'>): number {
+  const { id } = db()
+    .insert(session)
+    .values({ name: s.name, source: 'import', startedAt: s.startedAt, endedAt: s.endedAt })
+    .returning({ id: session.id })
+    .get();
+  saveSession({ ...s, id });
+  return id;
+}
+
+/** Sessions per start source, for the testers' stats screen. */
+export function getSourceCounts(): Record<string, number> {
+  const rows = db().select({ source: session.source }).from(session).where(isNotNull(session.endedAt)).all();
+  return rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.source]: (acc[r.source] ?? 0) + 1 }), {});
+}

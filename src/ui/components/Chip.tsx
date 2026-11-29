@@ -27,7 +27,7 @@ export function Chip({ label, selected, onPress, size, round }: Props) {
           : { borderColor: colors.borde, backgroundColor: colors.superficie },
       ]}
     >
-      <Text variant={size ? 'cuerpoFuerte' : 'etiqueta'} color={selected ? colors.sobrePrincipal : colors.texto}>
+      <Text variant={size ? (size >= 60 ? 'tituloL' : 'cuerpoFuerte') : 'etiqueta'} color={selected ? colors.sobrePrincipal : colors.texto}>
         {label}
       </Text>
     </Pressable>

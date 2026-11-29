@@ -44,8 +44,18 @@ export function lastTimeLabel(e: SessionExercise | undefined): string | null {
   return `${reps} con ${formatKg(top.weightKg)}`;
 }
 
-export const formatKg = (kg: number): string =>
-  `${Number.isInteger(kg) ? kg : kg.toFixed(1).replace('.', ',')} kg`;
+const KG_PER_LB = 0.45359237;
+// shortcut: display unit is app-wide state set from the profile at startup; pass it explicitly if a screen ever needs both.
+let displayUnit: 'kg' | 'lb' = 'kg';
+export const setDisplayUnit = (u: 'kg' | 'lb') => {
+  displayUnit = u;
+};
+
+/** Weights are stored in kg; shown in the profile's unit. */
+export const formatKg = (kg: number): string => {
+  const v = displayUnit === 'lb' ? Math.round((kg / KG_PER_LB) * 10) / 10 : kg;
+  return `${Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',')} ${displayUnit}`;
+};
 
 /** "8,9 t" above one tonne, otherwise "450 kg". */
 export const formatVolume = (kg: number): string =>

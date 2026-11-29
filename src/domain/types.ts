@@ -22,6 +22,8 @@ export interface Profile {
   bodyWeightKg: number;
   unit: WeightUnit;
   reminder: Reminder | null;
+  name: string | null;
+  restDefaultSec: number;
 }
 
 export interface Exercise {
@@ -52,5 +54,22 @@ export interface Session {
   name: string;
   startedAt: number;
   endedAt: number | null;
+  routineId?: number | null;
   exercises: SessionExercise[];
+}
+
+export interface RoutineExercise {
+  exerciseId: string;
+  sets: number;
+  reps: number;
+  weightKg: number;
+  restSec: number;
+}
+
+export interface Routine {
+  id: number;
+  name: string;
+  /** 0 = Monday. */
+  days: number[];
+  exercises: RoutineExercise[];
 }

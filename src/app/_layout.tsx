@@ -8,6 +8,7 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useEffect } from 'react';
 
 import { setDisplayUnit } from '@/domain/workout';
@@ -18,6 +19,7 @@ import { useDatabase } from '@/persistence/db/useDatabase';
 import { getProfile } from '@/persistence/repos/profileRepo';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
+import { ToastHost } from '@/ui/motion/Toast';
 import { colors } from '@/ui/tokens';
 
 void SplashScreen.preventAutoHideAsync();
@@ -49,9 +51,9 @@ export default function RootLayout() {
   if (done === null) return null;
 
   return (
-    <>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.fondo }}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.fondo } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.fondo }, animation: 'slide_from_right', animationDuration: 280 }}>
         <Stack.Protected guard={done}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="session/active" options={{ gestureEnabled: false }} />
@@ -78,6 +80,7 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
       </Stack>
-    </>
+      <ToastHost />
+    </GestureHandlerRootView>
   );
 }

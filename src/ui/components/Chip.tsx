@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+
+import { PressableScale } from '../motion/PressableScale';
 
 import { colors, radius } from '../tokens';
 import { Text } from './Text';
@@ -14,7 +16,8 @@ interface Props {
 
 export function Chip({ label, selected, onPress, size, round }: Props) {
   return (
-    <Pressable
+    <PressableScale
+      scaleTo={0.9}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       onPress={onPress}
@@ -30,7 +33,7 @@ export function Chip({ label, selected, onPress, size, round }: Props) {
       <Text variant={size ? (size >= 60 ? 'tituloL' : 'cuerpoFuerte') : 'etiqueta'} color={selected ? colors.sobrePrincipal : colors.texto}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

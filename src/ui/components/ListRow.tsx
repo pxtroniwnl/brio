@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { PressableScale } from '../motion/PressableScale';
 
 import { colors, radius, space } from '../tokens';
 import { Text } from './Text';
@@ -22,11 +24,13 @@ interface Props {
 /** Bordered row card used by lists (routines, history, exercises) — Figma "Fila de lista". */
 export function ListRow({ title, subtitle, left, value, valueColor, right, onPress, chevron = !!onPress, highlighted }: Props) {
   return (
-    <Pressable
+    <PressableScale
+      scaleTo={0.98}
+      haptic={!!onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, highlighted && { borderColor: colors.principal }, pressed && { opacity: 0.8 }]}
+      style={[styles.row, highlighted && { borderColor: colors.principal }]}
     >
       {left}
       <View style={styles.text}>
@@ -44,7 +48,7 @@ export function ListRow({ title, subtitle, left, value, valueColor, right, onPre
       ) : null}
       {right}
       {chevron ? <Ionicons name="chevron-forward" size={18} color={colors.textoSecundario} /> : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 

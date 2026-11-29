@@ -105,4 +105,5 @@ Pantallas sin frame en Figma, hechas con los mismos componentes: editar perfil, 
 - **Confeti:** animación propia; no hay archivo Lottie en el diseño.
 - **1a:** en Figma las opciones se salen por la derecha (el frame de opciones mide 390); aquí respetan el margen como en 1c.
 - **Nombre en "Hola, …":** la encuesta no lo pide; se escribe en Perfil.
+- **Fotos de ejercicios (pedido explícito, no está en Figma):** en 5e la animación reemplaza el recuadro "GIF © Gym visual · requiere licencia", y hay miniatura del ejercicio en 5b (en lugar del número de color), 5c, 5d, la sesión, el resumen, 7a, Progreso, 4b, 4d y el récord del inicio. Tocarla abre "Cómo se hace". Componentes: `features/exercises/ExerciseThumb`, `ExerciseLink`, `ExerciseAnimation`.
 - **Web:** los toques del mapa usan `onPress` de react-native-svg, que en navegador muestra un aviso; en el teléfono funciona.

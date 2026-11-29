@@ -12,3 +12,4 @@ Cada decisión importante queda en un archivo corto: contexto, decisión y conse
 | [0006](0006-estandares-strength-level.md) | Estándares del mapa de fuerza de Strength Level |
 | [0007](0007-llama-como-libro.md) | Llama como libro contable; récords, rachas y mapa derivados |
 | [0008](0008-diseno-desde-vista-publica.md) | Diseño leído desde la vista pública de Figma |
+| [0009](0009-fotos-dominio-publico.md) | Fotos de ejercicios de dominio público (free-exercise-db) |

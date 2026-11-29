@@ -55,7 +55,14 @@ function load(now = Date.now()): HomeData {
     active: getActiveSession(),
     last,
     routines,
-    today: planned ? { kind: 'routine', routine: planned } : last ? { kind: 'repeat', session: last } : null,
+    // Planned routine first, then repeating the last workout, then the first saved routine.
+    today: planned
+      ? { kind: 'routine', routine: planned }
+      : last
+        ? { kind: 'repeat', session: last }
+        : routines[0]
+          ? { kind: 'routine', routine: routines[0] }
+          : null,
     trainedDays: trainedDaysThisWeek(sessions, now),
     streak: weeklyStreak(sessions, profile?.weeklyGoal ?? 3, now).current,
     weekVolumeKg: volume(thisWeek, Infinity),

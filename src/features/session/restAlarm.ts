@@ -16,9 +16,8 @@ let scheduledId: string | null = null;
 /** Schedules a local notification so the phone vibrates when rest ends, even in background. */
 export async function scheduleRestEnd(seconds: number): Promise<void> {
   await cancelRestEnd();
-  const { granted } = await Notifications.getPermissionsAsync().then((p) =>
-    p.granted ? p : Notifications.requestPermissionsAsync(),
-  );
+  // Permission is asked once at the end of the survey, never mid-workout.
+  const { granted } = await Notifications.getPermissionsAsync();
   if (!granted) return; // Foreground haptics still work.
   scheduledId = await Notifications.scheduleNotificationAsync({
     content: { title: 'Brio', body: '¡Descanso listo! Vamos por la siguiente serie.', data: { kind: 'rest' } },

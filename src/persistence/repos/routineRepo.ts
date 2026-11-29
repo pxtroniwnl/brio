@@ -3,7 +3,7 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import type { Routine, RoutineExercise } from '@/domain/types';
 
 import { db } from '../db/client';
-import { routine, routineExercise } from '../db/schema';
+import { routine, routineExercise, session } from '../db/schema';
 
 export function listRoutines(): Routine[] {
   const rows = db().select().from(routine).orderBy(asc(routine.position)).all();
@@ -54,8 +54,13 @@ export function saveRoutine(r: { id: number | null; name: string; days: number[]
   });
 }
 
+/** Deletes a routine; its past sessions stay (unlinked), as the PRD keeps history. */
 export function deleteRoutine(id: number): void {
-  db().delete(routine).where(eq(routine.id, id)).run();
+  db().transaction((tx) => {
+    // Migration 0001 created session.routine_id without ON DELETE SET NULL, so unlink first.
+    tx.update(session).set({ routineId: null }).where(eq(session.routineId, id)).run();
+    tx.delete(routine).where(eq(routine.id, id)).run();
+  });
 }
 
 /** Persists a new order (ids in display order). */

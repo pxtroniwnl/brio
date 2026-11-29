@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { create } from 'zustand';
 
 import type { Routine, RoutineExercise } from '@/domain/types';
@@ -34,3 +35,12 @@ export const useRoutineDraft = create<Draft>((set, get) => ({
     set({ exercises: [...get().exercises, ...added] });
   },
 }));
+
+/**
+ * Opens the routine editor with a fresh draft (new) or the given routine. The editor never
+ * loads by itself, so screens pushed on top of it (picker, how-to) cannot reset it.
+ */
+export function openRoutineEditor(r: Routine | null): void {
+  useRoutineDraft.getState().load(r);
+  router.push('/routines/edit');
+}

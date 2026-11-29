@@ -37,7 +37,7 @@ export default function BodyStep() {
         setKv('installedAt', Date.now());
         setKv('lastWeightAt', Date.now());
         setDisplayUnit(draft.unit);
-        if (draft.reminder) void enableReminders();
+        void enableReminders(); // asks for notification permission once (gym reminders and rest alarm)
         useOnboarding.setState({ done: true });
         router.replace('/');
       }}

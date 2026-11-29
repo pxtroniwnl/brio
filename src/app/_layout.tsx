@@ -23,19 +23,20 @@ import { colors } from '@/ui/tokens';
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_900Black });
+  const [fontsLoaded, fontError] = useFonts({ Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_900Black });
   const db = useDatabase();
   const done = useOnboarding((s) => s.done);
 
   useEffect(() => {
-    if (!db.success || !fontsLoaded) return;
+    // A font failure must not leave the app on the splash: fall back to system fonts.
+    if (!db.success || (!fontsLoaded && !fontError)) return;
     const profile = getProfile();
     setDisplayUnit(profile?.unit ?? 'kg');
     useOnboarding.setState({ done: profile !== null });
     void rescheduleReminders();
     useSession.getState().resume();
     void SplashScreen.hideAsync();
-  }, [db.success, fontsLoaded]);
+  }, [db.success, fontsLoaded, fontError]);
 
   if (db.error) {
     void SplashScreen.hideAsync();

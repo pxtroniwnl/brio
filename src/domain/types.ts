@@ -1,0 +1,55 @@
+export type Sex = 'male' | 'female';
+export type Goal = 'muscle' | 'strength' | 'fat_loss' | 'health';
+export type Experience = 'starting' | 'some_base' | 'regular' | 'advanced';
+export type WeightUnit = 'kg' | 'lb';
+
+export interface Reminder {
+  /** "HH:MM", 24 h, phone time. */
+  time: string;
+  /** 0 = Monday … 6 = Sunday. */
+  days: number[];
+  minutesBefore: number;
+}
+
+export interface Profile {
+  goal: Goal;
+  experience: Experience;
+  /** Target training days per week, 2–6. */
+  weeklyGoal: number;
+  sex: Sex;
+  age: number;
+  bodyWeightKg: number;
+  unit: WeightUnit;
+  reminder: Reminder | null;
+}
+
+export interface Exercise {
+  id: string;
+  name: string;
+  target: string;
+  secondary: string[];
+  bodyPart: string;
+  equipment: string;
+  steps: string[];
+}
+
+export interface WorkoutSet {
+  weightKg: number;
+  reps: number;
+  /** Epoch ms when checked; null while pending. */
+  doneAt: number | null;
+}
+
+export interface SessionExercise {
+  exerciseId: string;
+  restSec: number;
+  sets: WorkoutSet[];
+}
+
+export interface Session {
+  id: number;
+  name: string;
+  startedAt: number;
+  endedAt: number | null;
+  exercises: SessionExercise[];
+}

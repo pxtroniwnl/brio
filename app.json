@@ -33,7 +33,14 @@
       ],
       "expo-sqlite",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#121212"
+        }
+      ],
       "expo-sharing"
     ],
     "scheme": "brio",

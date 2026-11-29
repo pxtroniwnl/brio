@@ -48,7 +48,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "db:generate": "drizzle-kit generate",
-    "build:exercises": "node scripts/build-exercises.mts"
+    "build:exercises": "node scripts/build-exercises.mts",
+    "brand": "uv run --no-project --with pillow python scripts/build_brand.py"
   },
   "private": true,
   "allowScripts": {

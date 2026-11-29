@@ -1,5 +1,5 @@
 import type { Session } from './types';
-import { trainedDaysThisWeek, weekStart } from './week';
+import { formatTime, nextReminderAt, trainedDaysThisWeek, weekStart } from './week';
 import {
   epley1RM,
   formatVolume,
@@ -64,7 +64,13 @@ describe('workout rules', () => {
   it('summarizes against the previous session', () => {
     const sum = summarize(session(0, 4), session(0, 3));
     expect(sum).toMatchObject({ sets: 4, volumeKg: 2000, valid: true, durationMin: 50 });
-    expect(sum.vsPrevious).toEqual({ volumeKg: 500, durationMin: 0 });
+    expect(sum.vsPrevious).toEqual({
+      volumeKg: 500,
+      durationMin: 0,
+      exercises: [{ exerciseId: '1', deltaKg: 0 }],
+    });
+    const heavier = session(0, 3, 0, 105);
+    expect(summarize(heavier, session(0, 3)).vsPrevious?.exercises).toEqual([{ exerciseId: '1', deltaKg: 5 }]);
   });
 });
 
@@ -89,5 +95,21 @@ describe('week rules', () => {
       sunday,
     );
     expect([...days].sort()).toEqual([0, 4]);
+  });
+});
+
+describe('reminder', () => {
+  const sunday = at(2026, 11, 29, 18);
+
+  it('formats 24 h time as am/pm', () => {
+    expect(formatTime('18:30')).toBe('6:30 pm');
+    expect(formatTime('00:05')).toBe('12:05 am');
+  });
+
+  it('finds the next reminder day and time', () => {
+    const r = { time: '18:30', days: [1, 3] }; // Tuesday, Thursday
+    expect(nextReminderAt(r, sunday)).toBe(new Date(2026, 11, 1, 18, 30).getTime());
+    expect(nextReminderAt({ time: '18:30', days: [6] }, sunday)).toBe(new Date(2026, 10, 29, 18, 30).getTime());
+    expect(nextReminderAt(null, sunday)).toBeNull();
   });
 });

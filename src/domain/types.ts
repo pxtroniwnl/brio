@@ -1,4 +1,5 @@
-export type Sex = 'male' | 'female';
+/** 'unspecified' = "Prefiero no decir" in the survey. */
+export type Sex = 'male' | 'female' | 'unspecified';
 export type Goal = 'muscle' | 'strength' | 'fat_loss' | 'health';
 export type Experience = 'starting' | 'some_base' | 'regular' | 'advanced';
 export type WeightUnit = 'kg' | 'lb';

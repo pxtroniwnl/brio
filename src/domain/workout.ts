@@ -57,8 +57,18 @@ export interface SessionSummary {
   volumeKg: number;
   valid: boolean;
   /** Differences against the previous session with the same name, if any. */
-  vsPrevious: { volumeKg: number; durationMin: number } | null;
+  vsPrevious: {
+    volumeKg: number;
+    durationMin: number;
+    /** Top checked weight change, for exercises done both times. */
+    exercises: { exerciseId: string; deltaKg: number }[];
+  } | null;
 }
+
+const topWeight = (e: SessionExercise): number | null => {
+  const done = e.sets.filter((s) => s.doneAt !== null);
+  return done.length ? Math.max(...done.map((s) => s.weightKg)) : null;
+};
 
 export function summarize(s: Session, previous: Session | null): SessionSummary {
   const minutes = (x: Session) => Math.round(((x.endedAt ?? x.startedAt) - x.startedAt) / 60000);
@@ -71,6 +81,12 @@ export function summarize(s: Session, previous: Session | null): SessionSummary 
       ? {
           volumeKg: sessionVolume(s) - sessionVolume(previous),
           durationMin: minutes(s) - minutes(previous),
+          exercises: s.exercises.flatMap((e) => {
+            const before = previous.exercises.find((p) => p.exerciseId === e.exerciseId);
+            const now = topWeight(e);
+            const then = before ? topWeight(before) : null;
+            return now !== null && then !== null ? [{ exerciseId: e.exerciseId, deltaKg: now - then }] : [];
+          }),
         }
       : null,
   };

@@ -5,18 +5,21 @@ import {
   Figtree_900Black,
   useFonts,
 } from '@expo-google-fonts/figtree';
-import { Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useEffect } from 'react';
 
 import { setDisplayUnit } from '@/domain/workout';
+import { reportError, wrapRoot } from '@/features/monitoring/sentry';
 import { useOnboarding } from '@/features/onboarding/store';
 import { rescheduleReminders } from '@/features/profile/reminders';
 import { useSession } from '@/features/session/store';
 import { useDatabase } from '@/persistence/db/useDatabase';
 import { getProfile } from '@/persistence/repos/profileRepo';
+import { BrioTip } from '@/ui/components/BrioTip';
+import { Button } from '@/ui/components/Button';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
 import { ToastHost } from '@/ui/motion/Toast';
@@ -24,7 +27,18 @@ import { colors } from '@/ui/tokens';
 
 void SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+/** Any render error lands here instead of a blank screen; the data is safe in SQLite, so retrying is enough. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => reportError(error), [error]);
+  return (
+    <Screen footer={<Button label="Reintentar" onPress={() => void retry()} />}>
+      <BrioTip mood="teExtrana" text="Algo se trabó, pero tus entrenos están a salvo. Toca reintentar." />
+      {__DEV__ ? <Text>{error.message}</Text> : null}
+    </Screen>
+  );
+}
+
+function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_900Black });
   const db = useDatabase();
   const done = useOnboarding((s) => s.done);
@@ -41,6 +55,7 @@ export default function RootLayout() {
   }, [db.success, fontsLoaded, fontError]);
 
   if (db.error) {
+    reportError(db.error);
     void SplashScreen.hideAsync();
     return (
       <Screen>
@@ -86,3 +101,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default wrapRoot(RootLayout);

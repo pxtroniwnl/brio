@@ -6,6 +6,8 @@ import type { Profile, Routine, Session } from '@/domain/types';
 import { trainedDaysThisWeek, weekdayIndex, weekStart } from '@/domain/week';
 import { sessionVolume } from '@/domain/workout';
 import { getProfile } from '@/persistence/repos/profileRepo';
+
+import { exerciseOfDay, phraseOfDay } from './today';
 import { totalLlama } from '@/persistence/repos/rewardsRepo';
 import { listRoutines } from '@/persistence/repos/routineRepo';
 import { getActiveSession, getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
@@ -26,6 +28,10 @@ export interface HomeData {
   daysSinceLast: number | null;
   llama: number;
   dailyStreak: number;
+  /** Routine planned for today's weekday, if any. */
+  plannedToday: Routine | null;
+  phrase: string;
+  exerciseOfDay: string;
 }
 
 const DAY = 24 * 3600 * 1000;
@@ -73,6 +79,17 @@ function load(now = Date.now()): HomeData {
     lastRecord,
     daysSinceLast: last ? Math.floor((now - last.startedAt) / DAY) : null,
     llama: totalLlama(),
+    plannedToday: planned ?? null,
+    phrase: phraseOfDay(
+      {
+        daysSinceLast: last ? Math.floor((now - last.startedAt) / DAY) : null,
+        weekMet: trainedDaysThisWeek(sessions, now).size >= (profile?.weeklyGoal ?? 3),
+        trainedToday,
+        plannedToday: planned ?? null,
+      },
+      now,
+    ),
+    exerciseOfDay: exerciseOfDay(planned ?? routines[0] ?? null, now),
     dailyStreak: dailyStreak(sessions, now).current,
   };
 }

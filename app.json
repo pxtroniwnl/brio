@@ -66,6 +66,12 @@
       ]
     ],
     "scheme": "brio",
-    "backgroundColor": "#121212"
+    "backgroundColor": "#121212",
+    "extra": {
+      "eas": {
+        "projectId": "e629f77d-2cc8-4210-b71c-8c13afed905b"
+      }
+    },
+    "owner": "pxtroniwnl"
   }
 }

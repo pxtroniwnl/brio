@@ -7,7 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pxtroniwnl.brio",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,7 +20,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.pxtroniwnl.brio"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -42,7 +47,23 @@
         }
       ],
       "expo-sharing",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#FFE391",
+          "defaultChannel": "default",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "note": "Org and project come from SENTRY_ORG / SENTRY_PROJECT; uploads need SENTRY_AUTH_TOKEN (docs/release.md)."
+        }
+      ]
     ],
     "scheme": "brio",
     "backgroundColor": "#121212"

@@ -48,3 +48,7 @@ design/
 
 # Downloaded exercise photos (regenerable)
 .cache/
+
+# Playwright e2e
+test-results/
+playwright-report/

@@ -23,10 +23,10 @@ export function AnimatedNumber({ value, format = (v) => String(Math.round(v)), v
       return;
     }
     const start = from.current;
-    const t0 = Date.now();
+    const t0 = performance.now(); // monotonic: animations must not depend on the wall clock
     let frame = 0;
     const tick = () => {
-      const p = Math.min(1, (Date.now() - t0) / duration);
+      const p = Math.min(1, (performance.now() - t0) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
       setShown(start + (value - start) * eased);
       if (p < 1) frame = requestAnimationFrame(tick);

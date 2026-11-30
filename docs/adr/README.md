@@ -15,3 +15,4 @@ Cada decisión importante queda en un archivo corto: contexto, decisión y conse
 | [0009](0009-fotos-dominio-publico.md) | Fotos de ejercicios de dominio público (free-exercise-db) |
 | [0010](0010-animacion-y-estados-vacios.md) | Animación (Reanimated) y mostrar solo datos reales |
 | [0011](0011-composicion-corporal-cun-bae.md) | IMC y % de grasa estimado con CUN-BAE (con intervalo del 95 %) |
+| [0012](0012-sentry-reporte-de-errores.md) | Reporte de errores anónimo con Sentry en las builds de prueba |

@@ -18,7 +18,7 @@ export default function About() {
       <Pressable onLongPress={() => router.push('/profile/stats')} accessibilityHint="Mantén presionado para ver las estadísticas de prueba">
         <Text variant="tituloL">Brio {APP_VERSION}</Text>
       </Pressable>
-      <Text color={colors.textoSecundario}>Gratis, sin cuentas y sin internet. Tus datos nunca salen del teléfono.</Text>
+      <Text color={colors.textoSecundario}>Gratis y sin cuentas. Tus entrenos y tus datos nunca salen del teléfono; si la app falla, solo se envía un reporte técnico anónimo del error para arreglarlo.</Text>
       <Card bordered>
         <Text variant="cuerpoFuerte">Ejercicios</Text>
         <Text variant="etiqueta" color={colors.textoSecundario}>

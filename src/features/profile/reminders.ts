@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { trainedDaysThisWeek, weekStart } from '@/domain/week';
@@ -55,8 +56,19 @@ export async function rescheduleReminders(now = Date.now()): Promise<void> {
   });
 }
 
+/** Android 13+ only shows the permission prompt once a channel exists; it is also where rest and reminders vibrate. */
+async function ensureChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync('default', {
+    name: 'Descanso y recordatorios',
+    importance: AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 150, 250],
+  });
+}
+
 /** Asks for permission (once) and schedules. */
 export async function enableReminders(): Promise<void> {
+  await ensureChannel();
   const p = await Notifications.getPermissionsAsync();
   if (!p.granted && p.canAskAgain) await Notifications.requestPermissionsAsync();
   await rescheduleReminders();

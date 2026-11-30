@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { levelFor } from '@/domain/rewards';
 import type { Profile } from '@/domain/types';
 import { formatTime } from '@/domain/week';
-import { setDisplayUnit } from '@/domain/workout';
+import { formatKg, setDisplayUnit } from '@/domain/workout';
 import { APP_VERSION, EXPERIENCE_LABEL, GOAL_LABEL } from '@/features/profile/labels';
 import { rescheduleReminders } from '@/features/profile/reminders';
 import { getProfile, saveProfile } from '@/persistence/repos/profileRepo';
@@ -113,6 +113,12 @@ export default function ProfileTab() {
 
       <Text variant="tituloM">Tus datos</Text>
       <View style={styles.group}>
+        <SettingRow
+          icon="scale-outline"
+          label="Peso corporal"
+          value={formatKg(p.bodyWeightKg)}
+          onPress={() => router.push('/profile/weight')}
+        />
         <SettingRow icon="download-outline" label="Exportar copia" value="Archivo" onPress={() => router.push('/profile/data')} />
         <SettingRow
           icon="information-circle-outline"

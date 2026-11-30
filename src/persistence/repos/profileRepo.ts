@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 
 import type { Profile } from '@/domain/types';
 
@@ -38,4 +38,19 @@ export function saveProfile(p: Profile, now = Date.now()): void {
       tx.insert(bodyWeight).values({ kg: bodyWeightKg, recordedAt: now }).run();
     }
   });
+}
+
+/** Body weight history, oldest first (the latest entry is the current weight). */
+export const listBodyWeights = () => db().select().from(bodyWeight).orderBy(asc(bodyWeight.recordedAt)).all();
+
+/** Logs a weight; it becomes the current weight, so the strength map recalculates. */
+export function addBodyWeight(kg: number, recordedAt = Date.now()): void {
+  db().insert(bodyWeight).values({ kg, recordedAt }).run();
+}
+
+/** Deletes an entry, but never the only one (the strength map needs a weight). */
+export function deleteBodyWeight(id: number): boolean {
+  if (listBodyWeights().length <= 1) return false;
+  db().delete(bodyWeight).where(eq(bodyWeight.id, id)).run();
+  return true;
 }

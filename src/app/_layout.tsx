@@ -71,6 +71,7 @@ export default function RootLayout() {
           <Stack.Screen name="progress/muscle/[id]" />
           <Stack.Screen name="progress/exercise/[id]" />
           <Stack.Screen name="profile/edit" />
+          <Stack.Screen name="profile/weight" />
           <Stack.Screen name="profile/reminder" />
           <Stack.Screen name="profile/data" />
           <Stack.Screen name="profile/about" />

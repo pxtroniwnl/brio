@@ -15,6 +15,8 @@ export const profile = sqliteTable('profile', {
   /** Shown as "Hola, {name}"; set in Perfil (the survey does not ask for it). */
   name: text('name'),
   restDefaultSec: integer('rest_default_sec').notNull().default(90),
+  /** Null for profiles created before heights were asked. */
+  heightCm: integer('height_cm'),
   createdAt: integer('created_at').notNull(),
 });
 
@@ -23,6 +25,11 @@ export const bodyWeight = sqliteTable('body_weight', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   kg: real('kg').notNull(),
   recordedAt: integer('recorded_at').notNull(),
+  /** Measured by the person (scale, calipers, DEXA). */
+  fatPct: real('fat_pct'),
+  /** CUN-BAE estimate and BMI saved at logging time, so history does not shift with age or height edits. */
+  fatEstPct: real('fat_est_pct'),
+  bmi: real('bmi'),
 });
 
 export const session = sqliteTable(

@@ -6,6 +6,7 @@ import { levelFor } from '@/domain/rewards';
 import type { Routine, Session } from '@/domain/types';
 import { formatTime, nextReminderAt, weekdayIndex, weekdayName } from '@/domain/week';
 import { formatKg, formatVolume, sessionVolume } from '@/domain/workout';
+import { BodyCard } from '@/features/body/BodyCard';
 import { ExerciseAnimation } from '@/features/exercises/ExerciseAnimation';
 import { ExercisePhoto } from '@/features/exercises/ExercisePhoto';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
@@ -133,6 +134,9 @@ export default function Home() {
             </Pressable>
           </Card>
         </Appear>
+        <Appear index={2}>
+          <BodyCard />
+        </Appear>
         {learnCard}
       </Screen>
     );
@@ -194,6 +198,10 @@ export default function Home() {
             </View>
           </View>
         </ExercisePhoto>
+      </Appear>
+
+      <Appear index={2}>
+        <BodyCard />
       </Appear>
 
       {/* Week: plan (outline with routine initial) vs trained (filled). Real data even before the first workout. */}

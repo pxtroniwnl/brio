@@ -24,6 +24,8 @@ export interface Profile {
   reminder: Reminder | null;
   name: string | null;
   restDefaultSec: number;
+  /** Needed for BMI and the body fat estimate; null for profiles created before it was asked. */
+  heightCm: number | null;
 }
 
 export interface Exercise {

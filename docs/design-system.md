@@ -107,3 +107,17 @@ Pantallas sin frame en Figma, hechas con los mismos componentes: editar perfil, 
 - **Nombre en "Hola, …":** la encuesta no lo pide; se escribe en Perfil.
 - **Fotos de ejercicios (pedido explícito, no está en Figma):** en 5e la animación reemplaza el recuadro "GIF © Gym visual · requiere licencia", y hay miniatura del ejercicio en 5b (en lugar del número de color), 5c, 5d, la sesión, el resumen, 7a, Progreso, 4b, 4d y el récord del inicio. Tocarla abre "Cómo se hace". Componentes: `features/exercises/ExerciseThumb`, `ExerciseLink`, `ExerciseAnimation`.
 - **Web:** los toques del mapa usan `onPress` de react-native-svg, que en navegador muestra un aviso; en el teléfono funciona.
+
+## Movimiento (`src/ui/motion`)
+
+| Pieza | Uso |
+|---|---|
+| `Appear` | Entrada en cascada (fade + subida con resorte) de cada sección; `index` da el retraso |
+| `PressableScale` | Rebote al tocar más vibración ligera; lo usan `Button`, `Card`, `Chip` y `ListRow` |
+| `AnimatedNumber` | Cifras que cuentan hasta su valor (volumen, llama, series) |
+| `ProgressRing` / `AnimatedBar` | Anillo y barra que se llenan con resorte (semana, descanso, nivel, medallas) |
+| `BrioAlive` | Brio respira y se balancea; salta cuando cambia `cheer` (al elegir en la encuesta, al reaccionar en la sesión, en celebraciones) |
+| `ReorderList` | Reordenar arrastrando el agarre ⋮ (rutinas y ejercicios) |
+| `toast()` | Confirmación breve arriba ("Rutina guardada") |
+
+Regla de contenido: **solo datos reales**. Nada de "—", ceros ni "próximamente". Una sección sin datos se oculta, y una pantalla vacía usa `EmptyState`.

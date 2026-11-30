@@ -1,0 +1,21 @@
+# 0010 · Animación y "solo datos reales"
+
+- **Estado:** aceptada (30 nov 2026). Reemplaza la regla "igual a Figma" de [0008](0008-diseno-desde-vista-publica.md) para el layout: el usuario pidió rediseño libre conservando la marca.
+- **Contexto:** en el iPhone la app se sentía estática y con huecos. Mostraba tarjetas sin datos ("—", ceros, plantillas destacadas, "Próximamente").
+- **Decisión:**
+  - **Movimiento:** Reanimated 4 y Gesture Handler 3 (incluidos en Expo Go SDK 58). Las piezas viven en `src/ui/motion/`:
+    - `Appear`: entrada en cascada.
+    - `PressableScale`: rebote más vibración. Es la base de `Button`, `Card`, `Chip` y `ListRow`.
+    - `AnimatedNumber`, `ProgressRing` y `AnimatedBar`.
+    - `BrioAlive`: respira y salta con `cheer`.
+    - `ReorderList`: arrastre con Gesture Handler, que funciona dentro del scroll en iOS.
+    - `Toast`.
+  - Reanimated respeta "Reducir movimiento" del sistema; `AnimatedNumber` y `BrioAlive` lo consultan con `useReducedMotion`.
+  - **Datos:** ninguna pantalla muestra valores inventados o en cero. Sin datos se usa `EmptyState`: Brio vivo, una frase y la acción siguiente. Las plantillas solo aparecen en `/routines/templates`.
+  - **Navegación:**
+    - El editor de rutinas recibe el borrador de `openRoutineEditor`.
+    - Los entrenos empiezan con `beginWorkout`, que no abandona uno en curso.
+    - Los regresos al inicio usan `router.dismissTo('/')`.
+- **Consecuencias:**
+  - En `eslint.config.js`, la regla `react-hooks/immutability` está apagada solo en los archivos que mutan shared values de Reanimated.
+  - En web, Alert con botones no hace nada y las notificaciones programadas no existen; en web se omiten. La prueba real de gestos y vibración es en el teléfono.

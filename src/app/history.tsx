@@ -10,10 +10,12 @@ import { getProfile } from '@/persistence/repos/profileRepo';
 import { getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 import { Card } from '@/ui/components/Card';
 import { Header } from '@/ui/components/Header';
+import { EmptyState } from '@/ui/components/EmptyState';
 import { ListRow, Tile } from '@/ui/components/ListRow';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
 import { colors, space } from '@/ui/tokens';
+import { Appear } from '@/ui/motion/Appear';
 import { useOnce } from '@/ui/useNow';
 
 const LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -47,7 +49,13 @@ export default function History() {
           <Text variant="tituloM">
             {capitalize(monthName(first.getMonth()))} {first.getFullYear()}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Mes siguiente" hitSlop={12} disabled={offset >= 0} onPress={() => setOffset((o) => o + 1)}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Mes siguiente"
+            hitSlop={12}
+            disabled={offset >= 0}
+            onPress={() => setOffset((o) => o + 1)}
+          >
             <Ionicons name="chevron-forward" size={20} color={offset >= 0 ? colors.borde : colors.texto} />
           </Pressable>
         </View>
@@ -72,25 +80,39 @@ export default function History() {
             </View>
           ))}
         </View>
-        <Text variant="etiqueta" color={colors.textoSecundario}>
-          {inMonth.length} entrenos este mes · {closed} {closed === 1 ? 'semana cerrada' : 'semanas cerradas'}
-        </Text>
+        {inMonth.length ? (
+          <Text variant="etiqueta" color={colors.textoSecundario}>
+            {inMonth.length} {inMonth.length === 1 ? 'entreno' : 'entrenos'} este mes
+            {closed ? ` · ${closed} ${closed === 1 ? 'semana cumplida seguida' : 'semanas cumplidas seguidas'}` : ''}
+          </Text>
+        ) : null}
       </Card>
-      <Text variant="tituloM">Sesiones</Text>
+      {inMonth.length ? <Text variant="tituloM">Sesiones</Text> : null}
       {[...inMonth].reverse().map((s, i) => {
-        const records = findRecords(sessions.filter((h) => h.startedAt < s.startedAt), s).length;
+        const records = findRecords(
+          sessions.filter((h) => h.startedAt < s.startedAt),
+          s,
+        ).length;
         const minutes = Math.round(((s.endedAt ?? s.startedAt) - s.startedAt) / 60000);
         return (
-          <ListRow
-            key={s.id}
-            title={s.name}
-            subtitle={`${minutes} min · ${formatVolume(sessionVolume(s))}${records ? ` · ${records} ${records === 1 ? 'récord' : 'récords'}` : ''}`}
-            left={<Tile label={dayTile(s.startedAt)} color={[colors.coral, colors.cielo, colors.principal][i % 3]} size={48} />}
-            onPress={() => router.push({ pathname: '/session/summary', params: { id: String(s.id) } })}
-          />
+          <Appear key={s.id} index={i + 1}>
+            <ListRow
+              title={s.name}
+              subtitle={`${minutes} min · ${formatVolume(sessionVolume(s))}${records ? ` · ${records} ${records === 1 ? 'récord' : 'récords'}` : ''}`}
+              left={<Tile label={dayTile(s.startedAt)} color={[colors.coral, colors.cielo, colors.principal][i % 3]} size={48} />}
+              onPress={() => router.push({ pathname: '/session/summary', params: { id: String(s.id) } })}
+            />
+          </Appear>
         );
       })}
-      {inMonth.length === 0 ? <Text color={colors.textoSecundario}>No entrenaste este mes.</Text> : null}
+      {inMonth.length === 0 ? (
+        <EmptyState
+          title={offset === 0 ? 'Este mes empieza ahora' : 'Sin entrenos este mes'}
+          text={offset === 0 ? 'Cada entreno que termines se marca en el calendario.' : 'Mira otro mes con las flechas.'}
+          mood={offset === 0 ? 'conGanas' : 'feliz'}
+          size={100}
+        />
+      ) : null}
     </Screen>
   );
 }

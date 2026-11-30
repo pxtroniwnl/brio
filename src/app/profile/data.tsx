@@ -6,7 +6,12 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { type ImportPreview, previewCsvImport } from '@/features/profile/importCsv';
 import { rescheduleReminders } from '@/features/profile/reminders';
+import { setDisplayUnit } from '@/domain/workout';
+import { useOnboarding } from '@/features/onboarding/store';
+import { useSession } from '@/features/session/store';
 import { exportAll, importAll } from '@/persistence/repos/backupRepo';
+import { getProfile } from '@/persistence/repos/profileRepo';
+import { toast } from '@/ui/motion/Toast';
 import { setKv } from '@/persistence/repos/rewardsRepo';
 import { BrioTip } from '@/ui/components/BrioTip';
 import { Button } from '@/ui/components/Button';
@@ -49,7 +54,14 @@ export default function DataScreen() {
         onPress: () => {
           try {
             importAll(JSON.parse(text));
-            setMessage('Listo, tus datos están de vuelta. Reinicia la app para verlos.');
+            // Refresh what lives in memory so the restored data shows right away.
+            const profile = getProfile();
+            setDisplayUnit(profile?.unit ?? 'kg');
+            useSession.getState().resume();
+            useOnboarding.setState({ done: profile !== null });
+            void rescheduleReminders();
+            toast('Copia restaurada');
+            setMessage('Listo, tus datos están de vuelta.');
           } catch (e) {
             setMessage((e as Error).message || 'No pude leer ese archivo.');
           }

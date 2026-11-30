@@ -98,8 +98,8 @@ export function BodyCard() {
         </Card>
       ) : null}
       <View style={styles.actions}>
-        <Button label="Registrar peso" icon="scale-outline" height={46} style={styles.flex} onPress={() => setSheet('weight')} />
-        <Button label="% grasa" icon="water-outline" variant="outline" height={46} style={styles.flex} onPress={() => setSheet('fat')} />
+        <Button label="Peso" icon="add" height={46} style={styles.flex} onPress={() => setSheet('weight')} />
+        <Button label="% grasa" icon="add" variant="outline" height={46} style={styles.flex} onPress={() => setSheet('fat')} />
       </View>
       {sheet ? <BodyEntrySheet kind={sheet} onClose={() => setSheet(null)} onSaved={reload} /> : null}
     </Card>

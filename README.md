@@ -55,7 +55,7 @@ El diseño viene de Figma (estilo oscuro, fuente Figtree, amarillo `#FFE391`, ci
 | **Rutinas** | Rutinas ilimitadas con días planeados, editar y arrastrar para ordenar, plantillas para empezar, biblioteca de 1.319 ejercicios con pasos en español y ejercicios propios. |
 | **Cómo se hace** | Vista previa de cada ejercicio en todas las pantallas (tocarla abre los pasos) y animación con la foto de inicio y la de final; si no hay foto, la figura del músculo que trabaja. |
 | **Recompensas** | Llama (XP), 6 niveles de Brio (Chispa → Sol), racha semanal con comodín, racha diaria, récords, 5 familias de medallas y celebraciones con confeti. |
-| **Peso corporal** | Registra tu peso, mira la gráfica, el cambio a 30 días y el historial; el mapa de fuerza usa siempre el último. |
+| **Composición corporal** | Registra peso y % de grasa desde el Inicio. La app calcula tu IMC y estima tu % de grasa con la ecuación CUN-BAE y su rango del 95 %; gráficas de peso, IMC y grasa, e historial. |
 | **Progreso** | Historial con calendario, fuerza estimada (1RM) por ejercicio con gráfica y tendencia, resumen del mes, mapa de fuerza por músculo y detalle de músculo. |
 | **Tus datos** | Exportar e importar una copia completa (JSON), importar historial CSV de Hevy o Strong, recordatorios locales y la pantalla oculta "Estadísticas de prueba". |
 

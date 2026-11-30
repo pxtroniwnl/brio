@@ -61,11 +61,19 @@
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
-          "note": "Org and project come from SENTRY_ORG / SENTRY_PROJECT; uploads need SENTRY_AUTH_TOKEN (docs/release.md)."
+          "organization": "pxtronind",
+          "project": "brio",
+          "note": "Source map uploads need SENTRY_AUTH_TOKEN (docs/release.md)."
         }
       ]
     ],
     "scheme": "brio",
-    "backgroundColor": "#121212"
+    "backgroundColor": "#121212",
+    "extra": {
+      "eas": {
+        "projectId": "e629f77d-2cc8-4210-b71c-8c13afed905b"
+      }
+    },
+    "owner": "pxtroniwnl"
   }
 }

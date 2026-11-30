@@ -6,6 +6,8 @@ import { isValidWorkout } from '@/domain/workout';
 import { getProfile } from '@/persistence/repos/profileRepo';
 import { getKv } from '@/persistence/repos/rewardsRepo';
 import { getFinishedSessionsSince, getSourceCounts } from '@/persistence/repos/sessionRepo';
+import { monitoringEnabled } from '@/features/monitoring/sentry';
+import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { Header } from '@/ui/components/Header';
 import { Screen } from '@/ui/components/Screen';
@@ -41,7 +43,20 @@ export default function TestStats() {
     ];
   });
   return (
-    <Screen>
+    <Screen
+      footer={
+        monitoringEnabled ? (
+          <Button
+            label="Enviar error de prueba a Sentry"
+            variant="outline"
+            onPress={() => {
+              // A real uncaught error, so it goes through the same path as a crash would.
+              throw new Error(`Sentry test error ${Date.now()}`);
+            }}
+          />
+        ) : undefined
+      }
+    >
       <Header title="Estadísticas de prueba" />
       <Text color={colors.textoSecundario}>Toma una captura y envíala al final de cada semana.</Text>
       <Card bordered style={styles.list}>

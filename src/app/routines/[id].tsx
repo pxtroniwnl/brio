@@ -30,11 +30,15 @@ export default function RoutineDetail() {
   useFocusEffect(
     useCallback(() => {
       setRoutine(getRoutine(Number(id)));
-      setLast(getFinishedSessionsSince(0).filter((s) => s.routineId === Number(id)).sort((a, b) => b.startedAt - a.startedAt)[0] ?? null);
+      setLast(
+        getFinishedSessionsSince(0)
+          .filter((s) => s.routineId === Number(id))
+          .sort((a, b) => b.startedAt - a.startedAt)[0] ?? null,
+      );
     }, [id]),
   );
   if (!routine) return null;
-  const minutes = last ? Math.round(((last.endedAt ?? last.startedAt) - last.startedAt) / 60000) : routine.exercises.length * 9;
+  const minutes = last ? Math.max(1, Math.round(((last.endedAt ?? last.startedAt) - last.startedAt) / 60000)) : null;
 
   return (
     <Screen
@@ -49,14 +53,11 @@ export default function RoutineDetail() {
         />
       }
     >
-      <Header
-        title={routine.name}
-        right={<IconButton icon="pencil" label="Editar rutina" onPress={() => openRoutineEditor(routine)} />}
-      />
+      <Header title={routine.name} right={<IconButton icon="pencil" label="Editar rutina" onPress={() => openRoutineEditor(routine)} />} />
       <Card bordered style={styles.stats}>
         <Stat label="Ejercicios" value={String(routine.exercises.length)} />
-        <Stat label="Duración" value={`~${minutes} min`} center />
-        <Stat label="Última vez" value={last ? capitalize(weekdayName(last.startedAt)) : '—'} right />
+        <Stat label="Series" value={String(routine.exercises.reduce((n, e) => n + e.sets, 0))} center />
+        {last && minutes ? <Stat label="Última vez" value={`${capitalize(weekdayName(last.startedAt))} · ${minutes} min`} right /> : null}
       </Card>
       <Text variant="tituloM">Ejercicios</Text>
       <View style={styles.list}>

@@ -196,15 +196,17 @@ export default function ProgressTab() {
               <AnimatedNumber value={inMonth.length} variant="tituloL" />
               <Text variant="etiqueta">de {goal * weeksInMonth} planeadas</Text>
             </Card>
-            <Card bordered style={styles.cell}>
-              <Text variant="etiqueta" color={colors.textoSecundario}>
-                Constancia
-              </Text>
-              <Text variant="tituloL">{Math.round((metWeeks / weeksInMonth) * 100)} %</Text>
-              <Text variant="etiqueta">
-                {streak} {streak === 1 ? 'semana seguida' : 'semanas seguidas'}
-              </Text>
-            </Card>
+            {metWeeks > 0 ? (
+              <Card bordered style={styles.cell}>
+                <Text variant="etiqueta" color={colors.textoSecundario}>
+                  Constancia
+                </Text>
+                <Text variant="tituloL">{Math.round((metWeeks / weeksInMonth) * 100)} %</Text>
+                <Text variant="etiqueta">
+                  {streak} {streak === 1 ? 'semana seguida' : 'semanas seguidas'}
+                </Text>
+              </Card>
+            ) : null}
             {rising.length ? (
               <Card color={colors.coral} style={styles.cell}>
                 <Text variant="etiqueta" color={colors.sobreAcento}>

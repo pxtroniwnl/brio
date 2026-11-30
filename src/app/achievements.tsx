@@ -63,12 +63,21 @@ export default function Achievements() {
       <Card bordered>
         <View style={styles.between}>
           <Text variant="tituloM">
-            {data.streak.current} {data.streak.current === 1 ? 'semana seguida' : 'semanas seguidas'}
+            {data.streak.current
+              ? `${data.streak.current} ${data.streak.current === 1 ? 'semana seguida' : 'semanas seguidas'}`
+              : 'Tu racha semanal'}
           </Text>
-          <Text variant="cuerpoFuerte" color={colors.cielo}>
-            {data.streak.wildcards} {data.streak.wildcards === 1 ? 'comodín' : 'comodines'}
-          </Text>
+          {data.streak.wildcards ? (
+            <Text variant="cuerpoFuerte" color={colors.cielo}>
+              {data.streak.wildcards} {data.streak.wildcards === 1 ? 'comodín' : 'comodines'}
+            </Text>
+          ) : null}
         </View>
+        {data.streak.current === 0 ? (
+          <Text variant="etiqueta" color={colors.textoSecundario}>
+            Cumple tu meta semanal y aquí se enciende la primera. Cada 8 semanas ganas un comodín.
+          </Text>
+        ) : null}
         <View style={styles.dots}>
           {Array.from({ length: Math.min(dots, 12) }, (_, i) => (
             <View key={i} style={[styles.dot, i < data.streak.current && styles.dotOn]} />

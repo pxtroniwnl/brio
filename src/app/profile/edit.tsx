@@ -17,7 +17,6 @@ import { Stepper } from '@/ui/components/Stepper';
 import { Text } from '@/ui/components/Text';
 import { colors, fonts, radius, space } from '@/ui/tokens';
 
-
 const KG_PER_LB = 0.45359237;
 
 /** Edit everything from the survey (PRD story 1: "Todo se puede cambiar después en Perfil"). */
@@ -70,11 +69,31 @@ export default function EditProfile() {
         </View>
         <Stepper label="edad" onMinus={() => set({ age: Math.max(14, p.age - 1) })} onPlus={() => set({ age: Math.min(90, p.age + 1) })} />
       </Card>
+      <Card bordered style={styles.row}>
+        <View>
+          <Text variant="etiqueta" color={colors.textoSecundario}>
+            Altura
+          </Text>
+          <Text variant="cifra">
+            {p.heightCm ?? 170} <Text color={colors.textoSecundario}>cm</Text>
+          </Text>
+        </View>
+        <Stepper
+          label="altura"
+          onMinus={() => set({ heightCm: Math.max(120, (p.heightCm ?? 170) - 1) })}
+          onPlus={() => set({ heightCm: Math.min(230, (p.heightCm ?? 170) + 1) })}
+        />
+      </Card>
       <Card bordered>
         <Text variant="cuerpoFuerte">Sexo</Text>
         <View style={styles.chips}>
           {(['male', 'female', 'unspecified'] as Sex[]).map((s) => (
-            <Chip key={s} label={{ male: 'Hombre', female: 'Mujer', unspecified: 'Prefiero no decir' }[s]} selected={p.sex === s} onPress={() => set({ sex: s })} />
+            <Chip
+              key={s}
+              label={{ male: 'Hombre', female: 'Mujer', unspecified: 'Prefiero no decir' }[s]}
+              selected={p.sex === s}
+              onPress={() => set({ sex: s })}
+            />
           ))}
         </View>
       </Card>

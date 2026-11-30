@@ -1,139 +1,181 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 
-import { type WeightEntry, weightTrend } from '@/domain/bodyWeight';
-import type { Goal } from '@/domain/types';
+import { bmiCategory, estimateBodyFat } from '@/domain/bodyComposition';
+import { weightTrend } from '@/domain/bodyWeight';
+import type { Goal, Profile } from '@/domain/types';
 import { formatKg } from '@/domain/workout';
-import { rescheduleReminders } from '@/features/profile/reminders';
+import { currentFat } from '@/features/body/BodyCard';
+import { type BodyEntryKind, BodyEntrySheet } from '@/features/body/BodyEntrySheet';
+import { formatBmi, formatPct } from '@/features/body/format';
 import { axisLabels, capitalize, shortDate } from '@/features/progress/format';
-import { addBodyWeight, deleteBodyWeight, getProfile, listBodyWeights } from '@/persistence/repos/profileRepo';
-import { setKv } from '@/persistence/repos/rewardsRepo';
+import { deleteBodyWeight, getProfile, listBodyWeights } from '@/persistence/repos/profileRepo';
 import { AreaChart } from '@/ui/components/AreaChart';
 import { BrioTip } from '@/ui/components/BrioTip';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
-import { EmptyState } from '@/ui/components/EmptyState';
 import { Header } from '@/ui/components/Header';
-import { NumberPicker } from '@/ui/components/NumberPicker';
 import { Screen } from '@/ui/components/Screen';
 import { SectionHeader } from '@/ui/components/SectionHeader';
 import { Text } from '@/ui/components/Text';
 import { AnimatedNumber } from '@/ui/motion/AnimatedNumber';
 import { Appear } from '@/ui/motion/Appear';
-import { toast } from '@/ui/motion/Toast';
 import { colors, radius, space } from '@/ui/tokens';
 
 const DAY = 24 * 3600 * 1000;
 const PERIODS = { Mes: 30, '3 meses': 91, Año: 365 } as const;
 type Period = keyof typeof PERIODS;
+type Metric = 'peso' | 'imc' | 'grasa';
+type Entry = ReturnType<typeof listBodyWeights>[number];
 
-const signed = (kg: number) => `${kg > 0 ? '+' : kg < 0 ? '−' : '±'}${formatKg(Math.abs(Math.round(kg * 10) / 10))}`;
+const signed = (v: number, fmt: (x: number) => string) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(Math.round(v * 10) / 10))}`;
 
-/** Brio's take on the trend, never judging: up or down is good or neutral depending on the goal. */
+/** Brio's take on the weight trend, never judging: up or down is good or neutral depending on the goal. */
 function comment(delta: number | null, goal: Goal | undefined): string {
   if (delta === null) return 'Registra tu peso cada semana a la misma hora y verás tu tendencia real.';
   if (Math.abs(delta) < 0.5) return 'Tu peso está estable. La constancia también es progreso.';
-  if (delta < 0)
-    return goal === 'fat_loss'
-      ? 'Vas bajando, justo lo que buscas. ¡Bien!'
-      : 'Bajaste un poco. Come suficiente para seguir rindiendo en el gym.';
-  return goal === 'muscle'
-    ? 'Vas subiendo, va con tu objetivo de ganar músculo.'
-    : 'Subiste un poco. Lo importante es cómo te sientes y cómo rindes.';
+  if (delta < 0) return goal === 'fat_loss' ? 'Vas bajando, justo lo que buscas. ¡Bien!' : 'Bajaste un poco. Come suficiente para seguir rindiendo en el gym.';
+  return goal === 'muscle' ? 'Vas subiendo, va con tu objetivo de ganar músculo.' : 'Subiste un poco. Lo importante es cómo te sientes y cómo rindes.';
 }
 
-/** Body weight log: register, chart and history. The latest entry feeds the strength map. */
-export default function BodyWeightScreen() {
-  const [entries, setEntries] = useState<WeightEntry[]>([]);
+/** Body composition: weight, BMI and body fat (measured or CUN-BAE estimate with its 95 % band). */
+export default function BodyScreen() {
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [now, setNow] = useState(0);
   const [period, setPeriod] = useState<Period>('3 meses');
-  const [adding, setAdding] = useState(false);
+  const [metric, setMetric] = useState<Metric>('peso');
+  const [sheet, setSheet] = useState<BodyEntryKind | null>(null);
   const reload = useCallback(() => {
     setEntries(listBodyWeights());
+    setProfile(getProfile());
     setNow(Date.now());
   }, []);
   useFocusEffect(reload);
-  const goal = getProfile()?.goal;
-  const trend = weightTrend(entries, now);
-  const from = now - PERIODS[period] * DAY;
-  const points = entries.filter((e) => e.recordedAt >= from).map((e) => ({ t: e.recordedAt, v: e.kg }));
 
-  const save = (kg: number) => {
-    addBodyWeight(Math.round(kg * 10) / 10);
-    setKv('lastWeightAt', Date.now());
-    void rescheduleReminders();
-    toast('Peso registrado');
-    setAdding(false);
-    reload();
+  const latest = entries[entries.length - 1];
+  const trend = weightTrend(entries, now);
+  const fat = currentFat(entries, profile, now);
+  const see = profile ? estimateBodyFat({ sex: profile.sex, age: profile.age, bmi: 25 }).see : 4.66;
+  const from = now - PERIODS[period] * DAY;
+  const inRange = entries.filter((e) => e.recordedAt >= from);
+  const series: Record<Metric, { t: number; v: number }[]> = {
+    peso: inRange.map((e) => ({ t: e.recordedAt, v: e.kg })),
+    imc: inRange.filter((e) => e.bmi !== null).map((e) => ({ t: e.recordedAt, v: e.bmi! })),
+    grasa: inRange.filter((e) => e.fatEstPct !== null).map((e) => ({ t: e.recordedAt, v: e.fatEstPct! })),
   };
-  const remove = (e: WeightEntry) =>
+  const band = metric === 'grasa' ? series.grasa.map((p) => ({ t: p.t, low: p.v - 1.96 * see, high: p.v + 1.96 * see })) : [];
+  const marks = metric === 'grasa' ? inRange.filter((e) => e.fatPct !== null).map((e) => ({ t: e.recordedAt, v: e.fatPct! })) : [];
+  const chartPoints = series[metric].length > 1 ? series[metric] : metric === 'grasa' && marks.length > 1 ? marks : [];
+
+  const remove = (e: Entry) =>
     Alert.alert('¿Borrar este registro?', `${formatKg(e.kg)} · ${shortDate(e.recordedAt)}`, [
       { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Borrar',
-        style: 'destructive',
-        onPress: () => {
-          if (deleteBodyWeight(e.id)) reload();
-        },
-      },
+      { text: 'Borrar', style: 'destructive', onPress: () => deleteBodyWeight(e.id) && reload() },
     ]);
 
   return (
-    <Screen footer={<Button label="Registrar peso" icon="add" onPress={() => setAdding(true)} />}>
-      <Header title="Peso corporal" />
-      {trend ? (
-        <Appear index={0}>
-          <Card color={colors.destacado} style={styles.hero}>
+    <Screen
+      footer={
+        <View style={styles.footer}>
+          <Button label="Registrar peso" icon="scale-outline" style={styles.flex} onPress={() => setSheet('weight')} />
+          <Button label="% grasa" icon="water-outline" variant="outline" onPress={() => setSheet('fat')} />
+        </View>
+      }
+    >
+      <Header title="Composición corporal" />
+
+      <Appear index={0}>
+        <Card color={colors.destacado} style={styles.hero}>
+          <View style={styles.stat}>
             <Text variant="etiqueta" color={colors.textoSecundario}>
-              Peso actual
+              Peso
             </Text>
-            <AnimatedNumber value={trend.current} format={(v) => formatKg(Math.round(v * 10) / 10)} />
-            <View style={styles.deltas}>
-              {trend.last30 !== null ? <Delta label="30 días" value={trend.last30} /> : null}
-              {trend.total !== null ? <Delta label="desde el inicio" value={trend.total} /> : null}
+            <AnimatedNumber value={latest?.kg ?? 0} format={(v) => formatKg(Math.round(v * 10) / 10)} variant="tituloL" />
+            {trend?.last30 != null ? (
+              <Text variant="pestana" color={colors.textoSecundario}>
+                {signed(trend.last30, formatKg)} en 30 días
+              </Text>
+            ) : null}
+          </View>
+          {latest?.bmi ? (
+            <View style={styles.stat}>
+              <Text variant="etiqueta" color={colors.textoSecundario}>
+                IMC
+              </Text>
+              <Text variant="tituloL">{formatBmi(latest.bmi)}</Text>
+              <Text variant="pestana" color={colors.textoSecundario}>
+                {bmiCategory(latest.bmi)}
+              </Text>
             </View>
+          ) : null}
+          {fat ? (
+            <View style={styles.stat}>
+              <Text variant="etiqueta" color={colors.textoSecundario}>
+                {fat.kind === 'measured' ? 'Grasa medida' : 'Grasa ≈'}
+              </Text>
+              <Text variant="tituloL">{formatPct(fat.pct)}</Text>
+              <Text variant="pestana" color={colors.textoSecundario}>
+                {fat.kind === 'estimate' ? `95 %: ${Math.round(fat.low)}–${Math.round(fat.high)} %` : 'tu medición'}
+              </Text>
+            </View>
+          ) : null}
+        </Card>
+      </Appear>
+
+      {profile && !profile.heightCm ? (
+        <Card color={colors.cielo} style={styles.notice} onPress={() => setSheet('height')} accessibilityLabel="Agregar altura">
+          <Ionicons name="resize-outline" size={18} color={colors.sobreAcento} />
+          <Text variant="cuerpoFuerte" color={colors.sobreAcento} style={styles.flex}>
+            Agrega tu altura para calcular tu IMC y tu % de grasa
+          </Text>
+        </Card>
+      ) : null}
+
+      <Appear index={1}>
+        <Card bordered>
+          <View style={styles.toggles}>
+            <Toggle options={{ peso: 'Peso', imc: 'IMC', grasa: '% grasa' }} value={metric} onChange={setMetric} />
+            <Toggle options={{ Mes: 'Mes', '3 meses': '3 m', Año: 'Año' }} value={period} onChange={setPeriod} />
+          </View>
+          {chartPoints.length > 1 ? (
+            <AreaChart points={chartPoints} band={chartPoints === series.grasa ? band : []} marks={marks} fill={colors.cielo} line={colors.texto} dot={colors.principal} labels={axisLabels(from, now)} />
+          ) : (
+            <Text color={colors.textoSecundario} style={styles.emptyChart}>
+              {metric === 'peso' ? 'Registra tu peso al menos dos veces para ver la gráfica.' : profile?.heightCm ? 'Necesitas al menos dos registros para ver la gráfica.' : 'Agrega tu altura para ver esta gráfica.'}
+            </Text>
+          )}
+          {metric === 'grasa' && chartPoints.length > 1 ? (
+            <Text variant="pestana" color={colors.textoSecundario}>
+              Línea: estimado · banda: rango del 95 % · puntos coral: tus mediciones
+            </Text>
+          ) : null}
+        </Card>
+      </Appear>
+
+      <Appear index={2}>
+        <BrioTip text={comment(trend?.last30 ?? trend?.total ?? null, profile?.goal)} mood="feliz" />
+      </Appear>
+
+      {metric === 'grasa' || fat?.kind === 'estimate' ? (
+        <Appear index={3}>
+          <Card bordered style={styles.info}>
+            <Text variant="cuerpoFuerte">¿Cómo se estima tu % de grasa?</Text>
+            <Text variant="etiqueta" color={colors.textoSecundario}>
+              Con la ecuación CUN-BAE (Gómez-Ambrosi et al., Diabetes Care 2012), que usa tu IMC, edad y sexo. Se validó en 6.510 adultos de 18 a 80 años
+              contra pletismografía y se equivoca en promedio ±{see.toString().replace('.', ',')} puntos; por eso mostramos un rango del 95 %.
+            </Text>
+            <Text variant="etiqueta" color={colors.textoSecundario}>
+              Si entrenas fuerza y tienes mucho músculo, suele sobreestimar. Una medición tuya (báscula, pliegues o DEXA) reemplaza al estimado.
+            </Text>
           </Card>
         </Appear>
       ) : null}
 
-      {entries.length > 1 ? (
-        <Appear index={1}>
-          <Card bordered>
-            <View style={styles.toggle}>
-              {(Object.keys(PERIODS) as Period[]).map((p) => (
-                <Pressable
-                  key={p}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: p === period }}
-                  onPress={() => setPeriod(p)}
-                  style={[styles.toggleItem, p === period && styles.toggleOn]}
-                >
-                  <Text variant="etiqueta" color={p === period ? colors.sobrePrincipal : colors.texto}>
-                    {p}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <AreaChart points={points} fill={colors.cielo} line={colors.texto} dot={colors.principal} labels={axisLabels(from, now)} />
-          </Card>
-        </Appear>
-      ) : (
-        <EmptyState
-          title="Empieza tu registro"
-          text="Anota tu peso de vez en cuando y aquí verás cómo cambia. Tu mapa de fuerza usa siempre el último."
-          mood="conGanas"
-          size={100}
-        />
-      )}
-
-      <Appear index={2}>
-        <BrioTip text={comment(trend?.last30 ?? trend?.total ?? null, goal)} mood="feliz" />
-      </Appear>
-
       {entries.length ? (
-        <Appear index={3}>
+        <Appear index={4}>
           <SectionHeader title="Historial" />
           <View style={styles.list}>
             {[...entries].reverse().map((e, i, all) => {
@@ -141,14 +183,18 @@ export default function BodyWeightScreen() {
               return (
                 <View key={e.id} style={styles.row}>
                   <View style={styles.flex}>
-                    <Text variant="cuerpoFuerte">{formatKg(e.kg)}</Text>
+                    <Text variant="cuerpoFuerte">
+                      {formatKg(e.kg)}
+                      {e.bmi ? ` · IMC ${formatBmi(e.bmi)}` : ''}
+                    </Text>
                     <Text variant="etiqueta" color={colors.textoSecundario}>
                       {capitalize(shortDate(e.recordedAt))}
+                      {e.fatPct !== null ? ` · grasa ${formatPct(e.fatPct)} (medida)` : e.fatEstPct !== null ? ` · grasa ≈ ${formatPct(e.fatEstPct)}` : ''}
                     </Text>
                   </View>
                   {prev ? (
                     <Text variant="etiqueta" color={e.kg >= prev.kg ? colors.principal : colors.cielo}>
-                      {signed(e.kg - prev.kg)}
+                      {signed(e.kg - prev.kg, formatKg)}
                     </Text>
                   ) : null}
                   {all.length > 1 ? (
@@ -163,64 +209,37 @@ export default function BodyWeightScreen() {
         </Appear>
       ) : null}
 
-      {adding ? (
-        <NumberPicker
-          visible
-          title="Tu peso hoy"
-          value={trend?.current ?? getProfile()?.bodyWeightKg ?? 70}
-          step={0.1}
-          min={30}
-          quick={[-0.5, 0.5]}
-          format={formatKg}
-          onClose={() => setAdding(false)}
-          onSubmit={save}
-        />
-      ) : null}
+      {sheet ? <BodyEntrySheet kind={sheet} onClose={() => setSheet(null)} onSaved={reload} /> : null}
     </Screen>
   );
 }
 
-function Delta({ label, value }: { label: string; value: number }) {
+function Toggle<T extends string>({ options, value, onChange }: { options: Record<T, string>; value: T; onChange: (v: T) => void }) {
   return (
-    <View style={styles.delta}>
-      <Ionicons name={value > 0 ? 'trending-up' : value < 0 ? 'trending-down' : 'remove'} size={16} color={colors.principal} />
-      <Text variant="cuerpoFuerte">{signed(value)}</Text>
-      <Text variant="etiqueta" color={colors.textoSecundario}>
-        {label}
-      </Text>
+    <View style={styles.toggle}>
+      {(Object.keys(options) as T[]).map((k) => (
+        <Pressable key={k} accessibilityRole="radio" accessibilityState={{ selected: k === value }} onPress={() => onChange(k)} style={[styles.toggleItem, k === value && styles.toggleOn]}>
+          <Text variant="etiqueta" color={k === value ? colors.sobrePrincipal : colors.texto}>
+            {options[k]}
+          </Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { gap: space.xs },
-  deltas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.l, marginTop: space.s },
-  delta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  toggle: {
-    flexDirection: 'row',
-    alignSelf: 'flex-end',
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.borde,
-    padding: 3,
-    marginBottom: space.s,
-  },
+  footer: { flexDirection: 'row', gap: space.s },
+  hero: { flexDirection: 'row', gap: space.m },
+  stat: { flex: 1, gap: 2 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  toggles: { flexDirection: 'row', justifyContent: 'space-between', gap: space.s, marginBottom: space.s, flexWrap: 'wrap' },
+  toggle: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borde, padding: 3 },
   toggleItem: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill },
   toggleOn: { backgroundColor: colors.principal },
-  list: {
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: colors.borde,
-    backgroundColor: colors.superficie,
-    paddingHorizontal: space.l,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
-    paddingVertical: space.m,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borde,
-  },
+  emptyChart: { paddingVertical: space.xl, textAlign: 'center' },
+  info: { gap: space.s },
+  list: { borderRadius: radius.l, borderWidth: 1, borderColor: colors.borde, backgroundColor: colors.superficie, paddingHorizontal: space.l },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, borderBottomWidth: 1, borderBottomColor: colors.borde },
 });

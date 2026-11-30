@@ -8,6 +8,7 @@ import { levelFor } from '@/domain/rewards';
 import type { Profile } from '@/domain/types';
 import { formatTime } from '@/domain/week';
 import { formatKg, setDisplayUnit } from '@/domain/workout';
+import { BodyEntrySheet } from '@/features/body/BodyEntrySheet';
 import { APP_VERSION, EXPERIENCE_LABEL, GOAL_LABEL } from '@/features/profile/labels';
 import { rescheduleReminders } from '@/features/profile/reminders';
 import { getProfile, saveProfile } from '@/persistence/repos/profileRepo';
@@ -31,6 +32,7 @@ const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 export default function ProfileTab() {
   const [p, setP] = useState<Profile | null>(null);
   const [picker, setPicker] = useState<'goal' | 'rest' | null>(null);
+  const [bodySheet, setBodySheet] = useState(false);
   useFocusEffect(useCallback(() => setP(getProfile()), []));
   if (!p) return null;
 
@@ -133,9 +135,15 @@ export default function ProfileTab() {
       <View style={styles.group}>
         <SettingRow
           icon="scale-outline"
-          label="Peso corporal"
+          label="Composición corporal"
           value={formatKg(p.bodyWeightKg)}
           onPress={() => router.push('/profile/weight')}
+        />
+        <SettingRow
+          icon="resize-outline"
+          label="Altura"
+          value={p.heightCm ? `${p.heightCm} cm` : 'Agregar'}
+          onPress={() => setBodySheet(true)}
         />
         <SettingRow icon="download-outline" label="Exportar copia" value="Archivo" onPress={() => router.push('/profile/data')} />
         <SettingRow
@@ -163,6 +171,7 @@ export default function ProfileTab() {
           }}
         />
       ) : null}
+      {bodySheet ? <BodyEntrySheet kind="height" onClose={() => setBodySheet(false)} onSaved={() => setP(getProfile())} /> : null}
     </Screen>
   );
 }
@@ -207,6 +216,7 @@ const ICON_COLORS: Partial<Record<IconName, string>> = {
   'barbell-outline': colors.coral,
   'timer-outline': colors.cielo,
   'scale-outline': colors.principal,
+  'resize-outline': colors.coral,
   'download-outline': colors.cielo,
   'information-circle-outline': colors.texto,
 };

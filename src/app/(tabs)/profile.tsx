@@ -162,6 +162,7 @@ export default function ProfileTab() {
           value={picker === 'goal' ? p.weeklyGoal : p.restDefaultSec}
           step={picker === 'goal' ? 1 : 15}
           min={picker === 'goal' ? 2 : 15}
+          max={picker === 'goal' ? 6 : 600}
           quick={picker === 'goal' ? [-1, 1] : [-30, 30, 60]}
           format={picker === 'goal' ? (v) => `${v} días` : formatClock}
           onClose={() => setPicker(null)}

@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius, space } from '../tokens';
 import { Button } from './Button';
 import { Chip } from './Chip';
+import { NumberField } from './NumberField';
 import { Stepper } from './Stepper';
 import { Text } from './Text';
 
@@ -13,6 +14,9 @@ interface Props {
   value: number;
   step: number;
   min?: number;
+  max?: number;
+  /** Decimals you can type (weights 1, reps 0). */
+  decimals?: number;
   /** One-tap deltas: tapping one applies it and closes (PRD: change in ≤ 2 taps). */
   quick: number[];
   format: (v: number) => string;
@@ -21,9 +25,21 @@ interface Props {
 }
 
 /** Mount it per edit (give it a key): the draft starts from `value`. */
-export function NumberPicker({ visible, title, value, step, min = 0, quick, format, onSubmit, onClose }: Props) {
+export function NumberPicker({
+  visible,
+  title,
+  value,
+  step,
+  min = 0,
+  max = Infinity,
+  decimals = Number.isInteger(step) ? 0 : 1,
+  quick,
+  format,
+  onSubmit,
+  onClose,
+}: Props) {
   const [draft, setDraft] = useState(value);
-  const clamp = (v: number) => Math.max(min, Math.round(v * 100) / 100);
+  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v * 100) / 100));
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -33,12 +49,13 @@ export function NumberPicker({ visible, title, value, step, min = 0, quick, form
           {title}
         </Text>
         <View style={styles.row}>
-          <Text variant="cifra">{format(draft)}</Text>
-          <Stepper
-            label={title}
-            onMinus={() => setDraft((d) => clamp(d - step))}
-            onPlus={() => setDraft((d) => clamp(d + step))}
-          />
+          <View>
+            <NumberField value={draft} onChange={setDraft} label={title} min={min} max={max} decimals={decimals} autoFocus />
+            <Text variant="etiqueta" color={colors.textoSecundario}>
+              {format(draft)}
+            </Text>
+          </View>
+          <Stepper label={title} onMinus={() => setDraft((d) => clamp(d - step))} onPlus={() => setDraft((d) => clamp(d + step))} />
         </View>
         <View style={styles.chips}>
           {quick.map((q) => (
@@ -50,7 +67,7 @@ export function NumberPicker({ visible, title, value, step, min = 0, quick, form
             />
           ))}
         </View>
-        <Button label="Listo" onPress={() => onSubmit(draft)} />
+        <Button label="Listo" onPress={() => onSubmit(clamp(draft))} />
       </View>
     </Modal>
   );

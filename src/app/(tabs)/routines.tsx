@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Routine, Session } from '@/domain/types';
 import { weekdayIndex, weekdayName } from '@/domain/week';
+import { ExercisePhoto } from '@/features/exercises/ExercisePhoto';
 import { ThumbStrip } from '@/features/exercises/ThumbStrip';
 import { openRoutineEditor } from '@/features/routines/draft';
 import { beginWorkout } from '@/features/session/start';
@@ -15,10 +16,12 @@ import { Badge } from '@/ui/components/Badge';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { EmptyState } from '@/ui/components/EmptyState';
+import { GlowBackground } from '@/ui/components/GlowBackground';
 import { tileColor } from '@/ui/components/ListRow';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
 import { Appear } from '@/ui/motion/Appear';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
 import { PressableScale } from '@/ui/motion/PressableScale';
 import { ReorderList } from '@/ui/motion/ReorderList';
 import { colors, radius, space } from '@/ui/tokens';
@@ -59,12 +62,14 @@ export default function RoutinesTab() {
     }, []),
   );
   const today = weekdayIndex(now);
+  const planned = routines.filter((r) => r.days.includes(today));
+  const plannedDays = new Set(routines.flatMap((r) => r.days)).size;
 
   const card = (r: Routine, i: number) => {
     const done = lastDone(r, sessions, now);
-    const planned = r.days.includes(today);
+    const isToday = r.days.includes(today);
     return (
-      <Card bordered style={[styles.card, planned && styles.cardToday]}>
+      <ExercisePhoto id={ordering ? null : (r.exercises[0]?.exerciseId ?? null)} fade={colors.superficie} style={[styles.card, !ordering && styles.cardPhoto, isToday && styles.cardToday]}>
         <View style={styles.cardHead}>
           <PressableScale
             accessibilityRole="button"
@@ -87,7 +92,7 @@ export default function RoutinesTab() {
             <View style={styles.flex}>
               <View style={styles.nameRow}>
                 <Text variant="tituloM">{r.name}</Text>
-                {planned ? <Badge label="Hoy" /> : null}
+                {isToday ? <Badge label="Hoy" /> : null}
               </View>
               <Text variant="etiqueta" color={colors.textoSecundario}>
                 {r.exercises.length} {r.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}
@@ -128,7 +133,7 @@ export default function RoutinesTab() {
             ) : null}
           </View>
         ) : null}
-      </Card>
+      </ExercisePhoto>
     );
   };
 
@@ -158,10 +163,14 @@ export default function RoutinesTab() {
   return (
     <Screen tab>
       <Appear index={0} style={styles.header}>
+        <View style={styles.brio}>
+          <GlowBackground size={140} />
+          <BrioAlive size={58} mood={planned.length ? 'conGanas' : 'feliz'} />
+        </View>
         <View style={styles.flex}>
           <Text variant="tituloXL">Rutinas</Text>
           <Text variant="etiqueta" color={colors.textoSecundario}>
-            {routines.length} {routines.length === 1 ? 'rutina' : 'rutinas'} · siempre gratis
+            {routines.length} {routines.length === 1 ? 'rutina' : 'rutinas'} · {plannedDays} {plannedDays === 1 ? 'día planeado' : 'días planeados'} por semana
           </Text>
         </View>
         <PressableScale accessibilityRole="button" onPress={() => openRoutineEditor(null)} style={styles.create}>
@@ -256,7 +265,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  card: { gap: space.m },
+  card: { gap: space.m, borderRadius: radius.l, borderWidth: 1, borderColor: colors.borde, padding: space.l },
+  cardPhoto: { paddingTop: 96 },
+  brio: { width: 70, height: 84, alignItems: 'center', justifyContent: 'center' },
   cardToday: { borderColor: colors.principal, borderWidth: 1.5 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.m },
   open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m },

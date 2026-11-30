@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { dailyStreak, findRecords, weeklyStreak } from '@/domain/rewards';
 import type { Profile, Routine, Session } from '@/domain/types';
 import { trainedDaysThisWeek, weekdayIndex, weekStart } from '@/domain/week';
-import { sessionVolume } from '@/domain/workout';
+import { isValidWorkout, sessionVolume } from '@/domain/workout';
 import { getProfile } from '@/persistence/repos/profileRepo';
 
 import { exerciseOfDay, phraseOfDay } from './today';
@@ -45,7 +45,8 @@ function load(now = Date.now()): HomeData {
   const prevWeek = weekStart(thisWeek - DAY);
   const volume = (from: number, to: number) =>
     sessions.filter((s) => s.startedAt >= from && s.startedAt < to).reduce((v, s) => v + sessionVolume(s), 0);
-  const trainedToday = sessions.some((s) => new Date(s.startedAt).toDateString() === new Date(now).toDateString());
+  // Only a valid workout (3+ checked sets) completes today, as for the week and streaks.
+  const trainedToday = sessions.some((s) => isValidWorkout(s) && new Date(s.startedAt).toDateString() === new Date(now).toDateString());
   const planned = routines.find((r) => r.days.includes(weekdayIndex(now)) && !(trainedToday && last?.routineId === r.id));
 
   let lastRecord: HomeData['lastRecord'] = null;

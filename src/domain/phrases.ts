@@ -135,6 +135,28 @@ export const PHRASES = {
     'Semana lista. El resto es bonus.',
     'Cumpliste tu palabra esta semana.',
   ],
+  daily: [
+    'Hoy es buen día para moverse un poquito.',
+    'Un paso a la vez. Hoy cuenta.',
+    'Tu cuerpo te agradece cada entreno.',
+    'Sin afán, pero sin pausa.',
+    'La constancia le gana al talento.',
+    '¿Agua, buena música y al gym?',
+    'Hoy puedes ser un poquito mejor que ayer.',
+    'Lo difícil es arrancar. Después fluye.',
+    'Entrena con cabeza, descansa con ganas.',
+    'Mientras más constante, más fácil.',
+    'Pequeños avances, grandes cambios.',
+    'Tu llama se alimenta de constancia.',
+    'Hoy no tiene que ser perfecto, solo hecho.',
+    'Calienta bien y dale con todo.',
+    'Respira, enfócate y a lo tuyo.',
+    'El mejor entreno es el que haces.',
+    'Vamos por esa semana redonda.',
+    'Cuida la técnica, el peso llega solo.',
+    'Descansar también es entrenar.',
+    'Aquí estoy para acompañarte. ¡Dale!',
+  ],
 } as const;
 
 export type PhraseGroup = keyof typeof PHRASES;

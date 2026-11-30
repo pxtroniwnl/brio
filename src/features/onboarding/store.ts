@@ -13,6 +13,7 @@ export const DEFAULT_PROFILE: Profile = {
   reminder: { time: '18:30', days: [0, 2, 4, 5], minutesBefore: 15 },
   name: null,
   restDefaultSec: 90,
+  heightCm: 170,
 };
 
 interface OnboardingState {

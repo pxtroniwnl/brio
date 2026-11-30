@@ -100,6 +100,7 @@ erDiagram
 - Fechas en **epoch ms**; la semana se calcula en hora del teléfono (`domain/week.ts`).
 - "Entreno válido" no se guarda: se deriva (`isValidWorkout`), así cambiar el mínimo no requiere migrar datos.
 - El descanso por defecto de un ejercicio es el `rest_sec` de su última vez.
+- **Fotos de ejercicios:** `exercise-media.json` (nuestro id → carpeta de free-exercise-db) y miniaturas WebP empaquetadas en `assets/exercises/` con un mapa de `require` generado (`exerciseThumbs.ts`); las fotos grandes se cargan de la red y quedan en caché ([ADR 0009](adr/0009-fotos-dominio-publico.md)).
 - **Biblioteca de ejercicios:** no está en SQLite. Es `src/persistence/exercises.es.json` (≈ 900 KB, 1.319 ejercicios), generado por `scripts/build-exercises.mts` desde [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset). Solo texto MIT; nada de imágenes ni GIF (© Gym visual). Ver [ADR 0005](adr/0005-dataset-sin-media.md).
 - `routine` / `routine_exercise`: rutinas ilimitadas con días planeados y series × reps × peso.
 - `custom_exercise`: ejercicios propios (ids `c:<n>`), mezclados con la biblioteca en `exerciseRepo`.

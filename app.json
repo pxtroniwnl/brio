@@ -41,7 +41,8 @@
           "backgroundColor": "#121212"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-image"
     ],
     "scheme": "brio",
     "backgroundColor": "#121212"

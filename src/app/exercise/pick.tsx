@@ -4,12 +4,15 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { useRoutineDraft } from '@/features/routines/draft';
 import { useSession } from '@/features/session/store';
 import { CATEGORIES, searchExercises } from '@/persistence/repos/exerciseRepo';
 import { Button } from '@/ui/components/Button';
 import { Chip } from '@/ui/components/Chip';
+import { EdgeFade } from '@/ui/components/EdgeFade';
 import { Header } from '@/ui/components/Header';
+import { ScreenBackground } from '@/ui/components/ScreenBackground';
 import { Text } from '@/ui/components/Text';
 import { colors, fonts, radius, space } from '@/ui/tokens';
 
@@ -34,6 +37,7 @@ export default function PickExercises() {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <ScreenBackground />
       <View style={styles.top}>
         <Header title="Agregar ejercicio" />
         <View style={styles.search}>
@@ -53,47 +57,57 @@ export default function PickExercises() {
           ))}
         </ScrollView>
       </View>
-      <FlatList
-        data={results}
-        keyExtractor={(e) => e.id}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
-        ListFooterComponent={
-          <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/exercise/new', params: { for: target ?? 'routine' } })}>
-            <Text variant="cuerpoFuerte" color={colors.principal}>
-              ¿No está? Crea tu propio ejercicio
-            </Text>
-          </Pressable>
-        }
-        renderItem={({ item }) => {
-          const on = selected.includes(item.id);
-          return (
-            <View style={[styles.item, on && styles.itemOn]}>
-              <Pressable
-                style={styles.flex}
-                accessibilityRole="button"
-                accessibilityHint="Ver cómo se hace"
-                onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: item.id } })}
-              >
-                <Text variant="cuerpoFuerte">{item.name}</Text>
-                <Text variant="etiqueta" color={colors.textoSecundario}>
-                  {capitalize(item.bodyPart)} · {item.equipment}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={`Elegir ${item.name}`}
-                hitSlop={10}
-                onPress={() => toggle(item.id)}
-                style={[styles.check, on && styles.checkOn]}
-              >
-                {on ? <Ionicons name="checkmark" size={18} color={colors.sobrePrincipal} /> : null}
-              </Pressable>
-            </View>
-          );
-        }}
-      />
+      <View style={styles.listWrap}>
+        <FlatList
+          data={results}
+          keyExtractor={(e) => e.id}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.list}
+          ListFooterComponent={
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.push({ pathname: '/exercise/new', params: { for: target ?? 'routine' } })}
+            >
+              <Text variant="cuerpoFuerte" color={colors.principal}>
+                ¿No está? Crea tu propio ejercicio
+              </Text>
+            </Pressable>
+          }
+          renderItem={({ item }) => {
+            const on = selected.includes(item.id);
+            return (
+              <View style={[styles.item, on && styles.itemOn]}>
+                <ExerciseThumb id={item.id} size={48} />
+                <Pressable
+                  style={styles.flex}
+                  accessibilityRole="button"
+                  accessibilityHint="Ver cómo se hace"
+                  onPress={() =>
+                    router.push({ pathname: '/exercise/[id]', params: { id: item.id, from: target === 'session' ? 'session' : 'routine' } })
+                  }
+                >
+                  <Text variant="cuerpoFuerte">{item.name}</Text>
+                  <Text variant="etiqueta" color={colors.textoSecundario}>
+                    {capitalize(item.bodyPart)} · {item.equipment}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={`Elegir ${item.name}`}
+                  hitSlop={10}
+                  onPress={() => toggle(item.id)}
+                  style={[styles.check, on && styles.checkOn]}
+                >
+                  {on ? <Ionicons name="checkmark" size={18} color={colors.sobrePrincipal} /> : null}
+                </Pressable>
+              </View>
+            );
+          }}
+        />
+        <EdgeFade edge="top" height={20} />
+        <EdgeFade edge="bottom" height={32} />
+      </View>
       <View style={styles.footer}>
         <Button
           label={selected.length === 1 ? 'Agregar 1 ejercicio' : `Agregar ${selected.length} ejercicios`}
@@ -107,6 +121,7 @@ export default function PickExercises() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.fondo },
+  listWrap: { flex: 1 },
   top: { padding: space.xl, paddingTop: space.xxl, gap: space.l },
   search: {
     flexDirection: 'row',

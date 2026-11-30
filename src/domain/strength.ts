@@ -173,3 +173,26 @@ export function ageBracket(age: number): string {
   const [a, b] = brackets.find(([lo, hi]) => age >= lo && age <= hi) ?? [age, age];
   return b >= 120 ? `${a} años o más` : `${a} a ${b} años`;
 }
+
+/** Library target muscle (Spanish, from the dataset) → strength-map muscle, for previews. */
+const TARGET_TO_MUSCLE: Record<string, Muscle> = {
+  glúteos: 'gluteos',
+  abductores: 'gluteos',
+  cuádriceps: 'cuadriceps',
+  aductores: 'cuadriceps',
+  pectorales: 'pecho',
+  'serrato anterior': 'pecho',
+  dorsales: 'espalda',
+  'espalda alta': 'espalda',
+  deltoides: 'hombros',
+  bíceps: 'biceps',
+  tríceps: 'triceps',
+  isquiotibiales: 'isquios',
+  pantorrillas: 'pantorrillas',
+  abdominales: 'abdomen',
+  antebrazos: 'antebrazos',
+  trapecios: 'trapecios',
+  'elevador de la escápula': 'trapecios',
+  'espalda baja': 'lumbares',
+};
+export const muscleForTarget = (target: string): Muscle | null => TARGET_TO_MUSCLE[target] ?? null;

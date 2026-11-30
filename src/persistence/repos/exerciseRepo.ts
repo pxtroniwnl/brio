@@ -4,7 +4,11 @@ import type { Exercise } from '@/domain/types';
 
 import { db } from '../db/client';
 import { customExercise } from '../db/schema';
+import { parseMedia } from '@/domain/mediaMatch';
+
+import media from '../exercise-media.json';
 import library from '../exercises.es.json';
+import { THUMBS } from '../exerciseThumbs';
 
 const builtIn = library as Exercise[];
 const byId = new Map(builtIn.map((e) => [e.id, e]));
@@ -51,3 +55,24 @@ export function createExercise(e: Omit<Exercise, 'id'>): string {
 
 /** Every exercise id → name, for screens that list many sessions. */
 export const exerciseName = (id: string): string => getExercise(id)?.name ?? 'Ejercicio';
+
+const RAW = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises';
+const mediaById = media as Record<string, string>;
+
+export interface ExerciseMedia {
+  /** Bundled square thumbnail (works offline). */
+  thumb: number;
+  /** Start and end photos, loaded from the network and cached. */
+  frames: [string, string];
+  /** True when the photo shows the same movement with other equipment. */
+  approximate: boolean;
+}
+
+/** Public-domain photos from yuhonas/free-exercise-db (Unlicense), or null when none matched. */
+export function getExerciseMedia(id: string): ExerciseMedia | null {
+  const value = mediaById[id];
+  if (!value) return null;
+  const { folder, approximate } = parseMedia(value);
+  const thumb = THUMBS[folder];
+  return thumb ? { thumb, frames: [`${RAW}/${folder}/0.jpg`, `${RAW}/${folder}/1.jpg`], approximate } : null;
+}

@@ -1,11 +1,14 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { findRecords, weeklyStreak } from '@/domain/rewards';
+import { dailyStreak, findRecords, weeklyStreak } from '@/domain/rewards';
 import type { Profile, Routine, Session } from '@/domain/types';
 import { trainedDaysThisWeek, weekdayIndex, weekStart } from '@/domain/week';
 import { sessionVolume } from '@/domain/workout';
 import { getProfile } from '@/persistence/repos/profileRepo';
+
+import { exerciseOfDay, phraseOfDay } from './today';
+import { totalLlama } from '@/persistence/repos/rewardsRepo';
 import { listRoutines } from '@/persistence/repos/routineRepo';
 import { getActiveSession, getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 
@@ -23,6 +26,12 @@ export interface HomeData {
   prevWeekVolumeKg: number;
   lastRecord: { exerciseId: string; weightKg: number; reps: number; deltaKg: number } | null;
   daysSinceLast: number | null;
+  llama: number;
+  dailyStreak: number;
+  /** Routine planned for today's weekday, if any. */
+  plannedToday: Routine | null;
+  phrase: string;
+  exerciseOfDay: string;
 }
 
 const DAY = 24 * 3600 * 1000;
@@ -55,13 +64,33 @@ function load(now = Date.now()): HomeData {
     active: getActiveSession(),
     last,
     routines,
-    today: planned ? { kind: 'routine', routine: planned } : last ? { kind: 'repeat', session: last } : null,
+    // Planned routine first, then repeating the last workout, then the first saved routine.
+    today: planned
+      ? { kind: 'routine', routine: planned }
+      : last
+        ? { kind: 'repeat', session: last }
+        : routines[0]
+          ? { kind: 'routine', routine: routines[0] }
+          : null,
     trainedDays: trainedDaysThisWeek(sessions, now),
     streak: weeklyStreak(sessions, profile?.weeklyGoal ?? 3, now).current,
     weekVolumeKg: volume(thisWeek, Infinity),
     prevWeekVolumeKg: volume(prevWeek, thisWeek),
     lastRecord,
     daysSinceLast: last ? Math.floor((now - last.startedAt) / DAY) : null,
+    llama: totalLlama(),
+    plannedToday: planned ?? null,
+    phrase: phraseOfDay(
+      {
+        daysSinceLast: last ? Math.floor((now - last.startedAt) / DAY) : null,
+        weekMet: trainedDaysThisWeek(sessions, now).size >= (profile?.weeklyGoal ?? 3),
+        trainedToday,
+        plannedToday: planned ?? null,
+      },
+      now,
+    ),
+    exerciseOfDay: exerciseOfDay(planned ?? routines[0] ?? null, now),
+    dailyStreak: dailyStreak(sessions, now).current,
   };
 }
 

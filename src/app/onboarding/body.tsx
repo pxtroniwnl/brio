@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import type { WeightUnit } from '@/domain/types';
+import { feetInches } from '@/features/body/format';
 import { StepLayout } from '@/features/onboarding/StepLayout';
 import { useOnboarding } from '@/features/onboarding/store';
 import { setDisplayUnit } from '@/domain/workout';
@@ -29,7 +30,7 @@ export default function BodyStep() {
       step={5}
       segments={5}
       question="Cuéntanos de ti"
-      hint="Con esto comparamos tu fuerza con personas como tú. Solo lo ves tú."
+      hint="Con esto comparamos tu fuerza y calculamos tu IMC y % de grasa. Solo lo ves tú."
       cta="Terminar"
       canContinue={sexChosen}
       onContinue={() => {
@@ -37,7 +38,7 @@ export default function BodyStep() {
         setKv('installedAt', Date.now());
         setKv('lastWeightAt', Date.now());
         setDisplayUnit(draft.unit);
-        if (draft.reminder) void enableReminders();
+        void enableReminders(); // asks for notification permission once (gym reminders and rest alarm)
         useOnboarding.setState({ done: true });
         router.replace('/');
       }}
@@ -67,6 +68,26 @@ export default function BodyStep() {
           label="edad"
           onMinus={() => update({ age: Math.max(14, draft.age - 1) })}
           onPlus={() => update({ age: Math.min(90, draft.age + 1) })}
+        />
+      </Card>
+      <Card bordered style={styles.row}>
+        <View>
+          <Text variant="etiqueta" color={colors.textoSecundario}>
+            Altura
+          </Text>
+          <Text variant="cifra">
+            {draft.heightCm ?? 170} <Text color={colors.textoSecundario}>cm</Text>
+          </Text>
+          {draft.unit === 'lb' ? (
+            <Text variant="etiqueta" color={colors.textoSecundario}>
+              {feetInches(draft.heightCm ?? 170)}
+            </Text>
+          ) : null}
+        </View>
+        <Stepper
+          label="altura"
+          onMinus={() => update({ heightCm: Math.max(120, (draft.heightCm ?? 170) - 1) })}
+          onPlus={() => update({ heightCm: Math.min(230, (draft.heightCm ?? 170) + 1) })}
         />
       </Card>
       <Card bordered style={styles.row}>

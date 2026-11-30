@@ -1,8 +1,9 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { EXERCISE_MUSCLES, LEVEL_NAME, MUSCLES, type Muscle } from '@/domain/strength';
 import { formatKg } from '@/domain/workout';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { useStrength } from '@/features/progress/useStrength';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { Badge } from '@/ui/components/Badge';
@@ -55,6 +56,8 @@ export default function MuscleDetail() {
           key={exerciseId}
           title={exerciseName(exerciseId)}
           subtitle={map.primary.includes(id) ? 'Principal' : 'Secundario'}
+          left={<ExerciseThumb id={exerciseId} size={44} />}
+          onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: exerciseId } })}
           value={(() => {
             const e = exercises.find((x) => x.exerciseId === exerciseId);
             return e ? formatKg(Math.round(e.e1rm)) : undefined;

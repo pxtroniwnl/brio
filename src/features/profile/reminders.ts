@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
 
 import { trainedDaysThisWeek, weekStart } from '@/domain/week';
 import { getProfile } from '@/persistence/repos/profileRepo';
@@ -14,6 +15,7 @@ const GYM_LINES = ['Hoy toca gym. ¿Vamos?', 'Tu llama te espera. ¡Dale!', 'Un 
  * gym reminders only on chosen days while the week's goal is not met, at most one per day.
  */
 export async function rescheduleReminders(now = Date.now()): Promise<void> {
+  if (Platform.OS === 'web') return; // scheduled notifications do not exist on web
   const { granted } = await Notifications.getPermissionsAsync();
   if (!granted) return;
   // Keep a running rest-timer alarm; replace everything else.

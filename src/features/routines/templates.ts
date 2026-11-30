@@ -1,5 +1,5 @@
 import type { RoutineExercise } from '@/domain/types';
-import { saveRoutine } from '@/persistence/repos/routineRepo';
+import { listRoutines, saveRoutine } from '@/persistence/repos/routineRepo';
 
 /** Dataset ids used by the starter templates. */
 const X = {
@@ -78,8 +78,10 @@ export const TEMPLATES: Template[] = [
   },
 ];
 
-/** Creates the template's routines; returns how many. */
+/** Creates the template's routines, skipping names that already exist; returns how many were added. */
 export function applyTemplate(t: Template): number {
-  for (const r of t.routines) saveRoutine({ id: null, ...r });
-  return t.routines.length;
+  const existing = new Set(listRoutines().map((r) => r.name.toLowerCase()));
+  const fresh = t.routines.filter((r) => !existing.has(r.name.toLowerCase()));
+  for (const r of fresh) saveRoutine({ id: null, ...r });
+  return fresh.length;
 }

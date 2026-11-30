@@ -105,4 +105,27 @@ Pantallas sin frame en Figma, hechas con los mismos componentes: editar perfil, 
 - **Confeti:** animación propia; no hay archivo Lottie en el diseño.
 - **1a:** en Figma las opciones se salen por la derecha (el frame de opciones mide 390); aquí respetan el margen como en 1c.
 - **Nombre en "Hola, …":** la encuesta no lo pide; se escribe en Perfil.
+- **Fotos de ejercicios (pedido explícito, no está en Figma):** en 5e la animación reemplaza el recuadro "GIF © Gym visual · requiere licencia", y hay miniatura del ejercicio en 5b (en lugar del número de color), 5c, 5d, la sesión, el resumen, 7a, Progreso, 4b, 4d y el récord del inicio. Tocarla abre "Cómo se hace". Componentes: `features/exercises/ExerciseThumb`, `ExerciseLink`, `ExerciseAnimation`.
 - **Web:** los toques del mapa usan `onPress` de react-native-svg, que en navegador muestra un aviso; en el teléfono funciona.
+
+## Movimiento (`src/ui/motion`)
+
+| Pieza | Uso |
+|---|---|
+| `Appear` | Entrada en cascada (fade + subida con resorte) de cada sección; `index` da el retraso |
+| `PressableScale` | Rebote al tocar más vibración ligera; lo usan `Button`, `Card`, `Chip` y `ListRow` |
+| `AnimatedNumber` | Cifras que cuentan hasta su valor (volumen, llama, series) |
+| `ProgressRing` / `AnimatedBar` | Anillo y barra que se llenan con resorte (semana, descanso, nivel, medallas) |
+| `BrioAlive` | Brio respira y se balancea; salta cuando cambia `cheer` (al elegir en la encuesta, al reaccionar en la sesión, en celebraciones) |
+| `ReorderList` | Reordenar arrastrando el agarre ⋮ (rutinas y ejercicios) |
+| `toast()` | Confirmación breve arriba ("Rutina guardada") |
+| `GlowBackground` | Brillo radial que respira detrás de Brio y avatares |
+| `SpeechBubble` | Burbuja de Brio con la frase del día o un consejo |
+| `ExercisePhoto` | Foto del ejercicio como fondo de tarjeta, con degradado ("Hoy toca", rutinas) |
+
+Regla de contenido: **solo datos reales**. Nada de "—", ceros ni "próximamente". Una sección sin datos se oculta, y una pantalla vacía usa `EmptyState`.
+
+## Fondos y bordes de scroll
+
+- `ScreenBackground`: manchas muy tenues (opacidad 0,06–0,10) de amarillo, cielo y coral detrás de cada pantalla, que derivan lentamente. Cada pestaña tiene su composición (`Screen background="home|routines|progress|profile"`).
+- `EdgeFade`: degradado del color de fondo en el borde superior e inferior del área con scroll (y sobre el botón fijo o la barra de pestañas), para que el contenido se difumine en vez de cortarse. La barra de pestañas usa el mismo color de fondo y no tiene borde superior.

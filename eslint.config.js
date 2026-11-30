@@ -5,6 +5,8 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   { ignores: ['dist/*', 'src/persistence/db/migrations/*'] },
+  // Reanimated shared values are mutated by design (`sv.value = …`).
+  { files: ['src/ui/motion/**', 'src/ui/components/Segments.tsx', 'src/app/(tabs)/_layout.tsx', 'src/features/session/SetTable.tsx', 'src/ui/components/GlowBackground.tsx', 'src/ui/components/ScreenBackground.tsx'], rules: { 'react-hooks/immutability': 'off' } },
   // Layer rules (docs/architecture.md): dependencies only point inward.
   {
     files: ['src/domain/**'],

@@ -51,6 +51,18 @@ curl -L -o /tmp/exercises.json https://raw.githubusercontent.com/hasaneyldrm/exe
 npm run build:exercises -- /tmp/exercises.json
 ```
 
+### Fotos y miniaturas
+
+```bash
+curl -L -o /tmp/fedb.json https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json
+npm run build:media -- /tmp/fedb.json   # empareja y descarga la foto 0 a .cache/
+npm run build:thumbs                    # WebP en assets/exercises/ + src/persistence/exerciseThumbs.ts
+```
+
+Para cubrir un ejercicio que no tiene foto, agrega su alias en `MEDIA_ALIASES` (`src/domain/mediaMatch.ts`); el script falla si un alias apunta a una carpeta sin fotos. Detalles en [ADR 0009](adr/0009-fotos-dominio-publico.md).
+
+### Textos
+
 `scripts/build-exercises.mts` copia solo texto MIT (nombre, músculos, equipo, pasos en español y el nombre en inglés para importar CSV). Nunca copia imágenes ni GIF (© Gym visual). Para traducir más nombres, agrégalos al mapa `NAMES` del script.
 
 ## Probar en el navegador

@@ -16,6 +16,7 @@ export default function DaysStep() {
     <StepLayout
       step={2}
       segments={4}
+      cheer={draft.weeklyGoal}
       brio={{ kind: 'ask', text: 'Con constancia se gana más que con intensidad. Sin presión.' }}
       question="¿Cuántos días a la semana puedes entrenar?"
       hint="Lo uso para tu racha semanal. Puedes cambiarlo cuando quieras."

@@ -53,7 +53,9 @@ El diseño viene de Figma (estilo oscuro, fuente Figtree, amarillo `#FFE391`, ci
 | **Primer uso** | Portada y encuesta de 5 pasos: experiencia, días por semana, objetivo, recordatorio y tu cuerpo (sexo, edad, peso). |
 | **Entrenar** | Repetir la última sesión o la rutina de hoy, sesión libre, series precargadas, check de un toque, "+ Serie igual", temporizador de descanso que vibra aunque la app esté en segundo plano, pausa, récords marcados en vivo y reacciones de Brio. |
 | **Rutinas** | Rutinas ilimitadas con días planeados, editar y arrastrar para ordenar, plantillas para empezar, biblioteca de 1.319 ejercicios con pasos en español y ejercicios propios. |
+| **Cómo se hace** | Vista previa de cada ejercicio en todas las pantallas (tocarla abre los pasos) y animación con la foto de inicio y la de final; si no hay foto, la figura del músculo que trabaja. |
 | **Recompensas** | Llama (XP), 6 niveles de Brio (Chispa → Sol), racha semanal con comodín, racha diaria, récords, 5 familias de medallas y celebraciones con confeti. |
+| **Composición corporal** | Registra peso y % de grasa desde el Inicio. La app calcula tu IMC y estima tu % de grasa con la ecuación CUN-BAE y su rango del 95 %; gráficas de peso, IMC y grasa, e historial. |
 | **Progreso** | Historial con calendario, fuerza estimada (1RM) por ejercicio con gráfica y tendencia, resumen del mes, mapa de fuerza por músculo y detalle de músculo. |
 | **Tus datos** | Exportar e importar una copia completa (JSON), importar historial CSV de Hevy o Strong, recordatorios locales y la pantalla oculta "Estadísticas de prueba". |
 
@@ -80,6 +82,7 @@ La primera vez, `--tunnel` pide instalar `@expo/ngrok`: acepta. Sin WSL puedes u
 | `npm test` | Pruebas de las reglas (Jest) |
 | `npm run db:generate` | Migración nueva tras cambiar `src/persistence/db/schema.ts` |
 | `npm run build:exercises -- <exercises.json>` | Regenerar la biblioteca de ejercicios desde el dataset |
+| `npm run build:media -- <free-exercise-db.json>` y `npm run build:thumbs` | Emparejar fotos de ejercicios y regenerar miniaturas |
 | `npm run brand` | Regenerar logo, íconos, splash y capturas del README |
 
 Más detalle (web, pruebas manuales, migraciones, capturas de Figma) en la [guía de desarrollo](docs/development.md).
@@ -134,6 +137,7 @@ Brio no tiene cuentas, analítica ni servidor. Sexo, edad y peso se usan solo pa
 ## Créditos y licencias
 
 - **Ejercicios:** textos de [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) (MIT). Las imágenes y animaciones de ese dataset son © [Gym visual](https://gymvisual.com/) y **no** se incluyen.
+- **Fotos de ejercicios:** [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público, Unlicense) para 426 ejercicios ([ADR 0009](docs/adr/0009-fotos-dominio-publico.md)).
 - **Estándares de fuerza:** tablas comunitarias de [Strength Level](https://strengthlevel.com/strength-standards), verificadas el 29 nov 2026 ([ADR 0006](docs/adr/0006-estandares-strength-level.md)).
 - **Tipografía:** [Figtree](https://fonts.google.com/specimen/Figtree) (SIL Open Font License).
 - **Brio y el diseño:** © Alejandro Patron Montero.

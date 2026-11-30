@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { bestMark, e1rmSeries, entriesOf, nextSuggestion, trend, TREND_LABEL } from '@/domain/progress';
 import { formatKg } from '@/domain/workout';
 import { axisLabels, capitalize, shortDate } from '@/features/progress/format';
+import { ExerciseLink } from '@/features/exercises/ExerciseLink';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 import { AreaChart } from '@/ui/components/AreaChart';
@@ -49,6 +50,12 @@ export default function ExerciseProgress() {
   return (
     <Screen>
       <Header title={exerciseName(id)} />
+      <Card bordered>
+        <ExerciseLink id={id} size={56} variant="cuerpoFuerte" />
+        <Text variant="etiqueta" color={colors.principal}>
+          Toca para ver cómo se hace
+        </Text>
+      </Card>
       <View style={styles.row}>
         <Card color={colors.principal} style={styles.flex}>
           <Text variant="etiqueta" color={colors.sobrePrincipal}>

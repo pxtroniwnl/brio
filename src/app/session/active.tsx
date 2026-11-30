@@ -1,10 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Alert, StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { findRecords } from '@/domain/rewards';
 import { formatKg, lastTimeLabel } from '@/domain/workout';
 import { rescheduleReminders } from '@/features/profile/reminders';
+import { ExerciseLink } from '@/features/exercises/ExerciseLink';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { settleSession } from '@/features/rewards/finish';
 import { SetTable } from '@/features/session/SetTable';
 import { vibrateRestEnd } from '@/features/session/restAlarm';
@@ -12,7 +16,7 @@ import { useSession } from '@/features/session/store';
 import { getExercise } from '@/persistence/repos/exerciseRepo';
 import { getLastEntryOf } from '@/persistence/repos/sessionRepo';
 import { Badge } from '@/ui/components/Badge';
-import { BrioTip } from '@/ui/components/BrioTip';
+import { EmptyState } from '@/ui/components/EmptyState';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { IconButton } from '@/ui/components/Header';
@@ -20,7 +24,9 @@ import { NumberPicker } from '@/ui/components/NumberPicker';
 import { Screen } from '@/ui/components/Screen';
 import { Segments } from '@/ui/components/Segments';
 import { Text } from '@/ui/components/Text';
-import { colors, space } from '@/ui/tokens';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
+import { ProgressRing } from '@/ui/motion/ProgressRing';
+import { colors, radius, space } from '@/ui/tokens';
 import { formatClock, useNow } from '@/ui/useNow';
 
 type Editing = { kind: 'weight' | 'reps'; setIndex: number } | { kind: 'rest' } | null;
@@ -39,7 +45,12 @@ export default function ActiveSession() {
   );
   const { history, current } = s;
   const recordSets = useMemo(
-    () => (session ? findRecords(history, session).filter((h) => h.exerciseIndex === current).map((h) => h.setIndex) : []),
+    () =>
+      session
+        ? findRecords(history, session)
+            .filter((h) => h.exerciseIndex === current)
+            .map((h) => h.setIndex)
+        : [],
     [session, history, current],
   );
 
@@ -74,7 +85,7 @@ export default function ActiveSession() {
           style: 'destructive',
           onPress: () => {
             s.discard();
-            router.replace('/');
+            router.dismissTo('/');
           },
         },
       ]);
@@ -127,7 +138,15 @@ export default function ActiveSession() {
   return (
     <Screen footer={<Button label="Terminar entrenamiento" onPress={finish} />}>
       <View style={styles.header}>
-        <IconButton icon="chevron-back" label="Volver al inicio; el entreno sigue guardado" onPress={() => router.back()} />
+        <IconButton
+          icon="chevron-back"
+          label="Volver al inicio; el entreno sigue guardado"
+          onPress={() => {
+            // Leaving a workout that never got an exercise discards it instead of leaving it "in progress".
+            if (session.exercises.length === 0) s.discard();
+            router.back();
+          }}
+        />
         <View style={styles.title}>
           <Text variant="tituloM">{session.name}</Text>
           <Text variant="etiqueta" color={colors.textoSecundario}>
@@ -138,15 +157,13 @@ export default function ActiveSession() {
         <IconButton icon={s.pausedAt ? 'play' : 'pause'} label={s.pausedAt ? 'Reanudar' : 'Pausar'} onPress={s.togglePause} />
       </View>
 
-      {session.exercises.length > 0 ? (
-        <Segments count={session.exercises.length} filled={s.current + 1} onPress={s.goTo} />
-      ) : null}
+      {session.exercises.length > 0 ? <Segments count={session.exercises.length} filled={s.current + 1} onPress={s.goTo} /> : null}
 
       {exercise && info ? (
         <Card bordered>
           <View style={styles.exerciseHead}>
             <View style={styles.flex}>
-              <Text variant="tituloL">{info.name}</Text>
+              <ExerciseLink id={exercise.exerciseId} size={44} variant="tituloL" />
               {lastTime ? (
                 <Text variant="etiqueta" color={colors.textoSecundario}>
                   La vez pasada: {lastTime}
@@ -174,29 +191,54 @@ export default function ActiveSession() {
           </View>
         </Card>
       ) : (
-        <Card bordered>
-          <Text variant="tituloM">Agrega tu primer ejercicio</Text>
-          <Text color={colors.textoSecundario}>Busca por nombre, músculo o equipo.</Text>
-        </Card>
+        <EmptyState
+          title="Agrega tu primer ejercicio"
+          text="Busca por nombre, músculo o equipo. Puedes agregar los que quieras."
+          mood="conGanas"
+          size={110}
+        >
+          <Button
+            label="Agregar ejercicio"
+            icon="add"
+            onPress={() => router.push({ pathname: '/exercise/pick', params: { for: 'session' } })}
+          />
+        </EmptyState>
       )}
 
-      {s.reaction ? <BrioTip text={s.reaction} mood="orgulloso" /> : null}
+      {s.reaction ? (
+        <Animated.View key={s.reaction} entering={ZoomIn.springify().damping(14)} style={styles.reaction}>
+          <BrioAlive size={60} mood="orgulloso" cheer={s.reaction} />
+          <View style={styles.bubble}>
+            <Text variant="cuerpoFuerte" color={colors.sobreAcento}>
+              {s.reaction}
+            </Text>
+          </View>
+        </Animated.View>
+      ) : null}
 
       <View style={styles.bottomRow}>
         {exercise ? (
           <Card
             color={s.rest ? colors.coral : colors.superficie}
             bordered={!s.rest}
-            style={styles.flex}
+            style={[styles.flex, styles.rest]}
             onPress={s.rest ? s.skipRest : () => setEditing({ kind: 'rest' })}
             accessibilityLabel={s.rest ? 'Saltar descanso' : 'Cambiar tiempo de descanso'}
           >
-            <Text variant="etiqueta" color={s.rest ? colors.sobreAcento : colors.textoSecundario}>
-              Descanso
-            </Text>
-            <Text variant="cifra" color={s.rest ? colors.sobreAcento : colors.texto}>
-              {formatClock(restLeft ?? exercise.restSec)}
-            </Text>
+            <ProgressRing
+              progress={s.rest && restLeft !== null ? restLeft / s.rest.totalSec : 1}
+              size={104}
+              stroke={8}
+              color={s.rest ? colors.sobreAcento : colors.principal}
+              track={s.rest ? 'rgba(0,0,0,0.15)' : colors.destacado}
+            >
+              <Text variant="tituloL" color={s.rest ? colors.sobreAcento : colors.texto}>
+                {formatClock(restLeft ?? exercise.restSec)}
+              </Text>
+              <Text variant="pestana" color={s.rest ? colors.sobreAcento : colors.textoSecundario}>
+                descanso
+              </Text>
+            </ProgressRing>
             <Text variant="etiqueta" color={s.rest ? colors.sobreAcento : colors.textoSecundario}>
               {s.rest ? 'Toca para saltar' : 'Toca para cambiar'}
             </Text>
@@ -211,7 +253,19 @@ export default function ActiveSession() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             {next ? 'Sigue' : 'Agregar'}
           </Text>
-          <Text variant="tituloM">{nextInfo?.name ?? '+ Ejercicio'}</Text>
+          {next && nextInfo ? (
+            <View style={styles.nextRow}>
+              <ExerciseThumb id={next.exerciseId} size={40} />
+              <Text variant="tituloM" style={styles.flex} numberOfLines={2}>
+                {nextInfo.name}
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.nextRow}>
+              <Ionicons name="add-circle" size={36} color={colors.principal} />
+              <Text variant="tituloM">Ejercicio</Text>
+            </View>
+          )}
           {next ? (
             <Text variant="etiqueta" color={colors.textoSecundario}>
               {next.sets.length} × {next.sets[0]?.reps ?? 0} · {formatKg(next.sets[0]?.weightKg ?? 0)}
@@ -248,4 +302,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: space.s, marginTop: space.s },
   bottomRow: { flexDirection: 'row', gap: space.m },
   flex: { flex: 1 },
+  rest: { alignItems: 'center' },
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  reaction: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  bubble: { flex: 1, backgroundColor: colors.cielo, borderRadius: radius.m, borderBottomLeftRadius: 4, padding: space.m },
 });

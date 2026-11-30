@@ -1,5 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { useEffect } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, LinearTransition, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
 import type { WorkoutSet } from '@/domain/types';
 import { formatKg } from '@/domain/workout';
@@ -34,7 +37,12 @@ export function SetTable({ sets, records = [], onToggle, onEditWeight, onEditRep
         const current = i === nextPending;
         const fg = current ? colors.sobrePrincipal : colors.texto;
         return (
-          <View key={i} style={[styles.row, done ? styles.doneRow : current ? styles.currentRow : styles.pendingRow]}>
+          <Animated.View
+            key={i}
+            entering={FadeInDown.springify().damping(16)}
+            layout={LinearTransition.springify().damping(18)}
+            style={[styles.row, done ? styles.doneRow : current ? styles.currentRow : styles.pendingRow]}
+          >
             <Text variant="cuerpoFuerte" style={styles.colSet} color={fg}>
               {i + 1}
             </Text>
@@ -62,25 +70,37 @@ export function SetTable({ sets, records = [], onToggle, onEditWeight, onEditRep
               {records.includes(i) ? <View style={styles.record} accessibilityLabel="Récord" /> : null}
             </Pressable>
             <View style={styles.colDone}>
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: done }}
-                accessibilityLabel={`Serie ${i + 1} lista`}
-                onPress={() => onToggle(i)}
-                hitSlop={8}
-                style={[styles.check, done ? styles.checkDone : current ? styles.checkCurrent : styles.checkPending]}
-              >
-                <Ionicons
-                  name="checkmark"
-                  size={18}
-                  color={done ? colors.sobrePrincipal : current ? colors.texto : colors.textoSecundario}
-                />
-              </Pressable>
+              <CheckButton index={i} done={done} current={current} onPress={() => onToggle(i)} />
             </View>
-          </View>
+          </Animated.View>
         );
       })}
     </View>
+  );
+}
+
+/** Check that pops with a spring and a firm tap when a set is marked done. */
+function CheckButton({ index, done, current, onPress }: { index: number; done: boolean; current: boolean; onPress: () => void }) {
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (done) scale.value = withSequence(withSpring(1.35, { damping: 6, stiffness: 400 }), withSpring(1, { damping: 10 }));
+  }, [done, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: done }}
+      accessibilityLabel={`Serie ${index + 1} lista`}
+      hitSlop={8}
+      onPress={() => {
+        if (!done && Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        onPress();
+      }}
+    >
+      <Animated.View style={[styles.check, done ? styles.checkDone : current ? styles.checkCurrent : styles.checkPending, style]}>
+        <Ionicons name="checkmark" size={18} color={done ? colors.sobrePrincipal : current ? colors.texto : colors.textoSecundario} />
+      </Animated.View>
+    </Pressable>
   );
 }
 

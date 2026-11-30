@@ -1,35 +1,41 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import type { RoutineExercise } from '@/domain/types';
 import { formatKg } from '@/domain/workout';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { useRoutineDraft } from '@/features/routines/draft';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
+import { getProfile } from '@/persistence/repos/profileRepo';
 import { deleteRoutine, saveRoutine } from '@/persistence/repos/routineRepo';
 import { Button } from '@/ui/components/Button';
 import { Chip } from '@/ui/components/Chip';
-import { DraggableList } from '@/ui/components/DraggableList';
 import { Header } from '@/ui/components/Header';
 import { Screen } from '@/ui/components/Screen';
 import { Stepper } from '@/ui/components/Stepper';
 import { Text } from '@/ui/components/Text';
+import { Appear } from '@/ui/motion/Appear';
+import { PressableScale } from '@/ui/motion/PressableScale';
+import { ReorderList } from '@/ui/motion/ReorderList';
+import { toast } from '@/ui/motion/Toast';
 import { colors, fonts, radius, space } from '@/ui/tokens';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const KG_PER_LB = 0.45359237;
 
-/** Frame "5c · Editar rutina" (also creates new routines). */
+/** Creates or edits a routine. The draft is loaded by openRoutineEditor; never reload it here. */
 export default function EditRoutine() {
-  // The draft is loaded by openRoutineEditor before navigating here; never reload it on mount.
   const d = useRoutineDraft();
   const id = d.id;
-  const [editing, setEditing] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const weightStep = getProfile()?.unit === 'lb' ? 5 * KG_PER_LB : 2.5;
 
   const save = () => {
-    const saved = saveRoutine({ id: d.id, name: d.name.trim() || 'Mi rutina', days: d.days, exercises: d.exercises });
+    const saved = saveRoutine({ id, name: d.name.trim() || 'Mi rutina', days: d.days, exercises: d.exercises });
+    toast(id ? 'Rutina actualizada' : 'Rutina guardada');
     useRoutineDraft.getState().load(null);
     if (id) router.back();
     else router.replace({ pathname: '/routines/[id]', params: { id: String(saved) } });
@@ -42,140 +48,134 @@ export default function EditRoutine() {
         style: 'destructive',
         onPress: () => {
           deleteRoutine(Number(id));
+          useRoutineDraft.getState().load(null);
+          toast('Rutina eliminada');
           router.dismissTo('/routines');
         },
       },
     ]);
   const toggleDay = (day: number) => d.set({ days: d.days.includes(day) ? d.days.filter((x) => x !== day) : [...d.days, day].sort() });
-  const updateExercise = (i: number, patch: Partial<RoutineExercise>) =>
-    d.set({ exercises: d.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
+  const update = (i: number, patch: Partial<RoutineExercise>) => d.set({ exercises: d.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
 
-  return (
-    <Screen>
-      <Header
-        title={id ? 'Editar rutina' : 'Nueva rutina'}
-        right={
-          <Pressable accessibilityRole="button" onPress={save} hitSlop={10}>
-            <Text variant="cuerpoFuerte" color={colors.principal}>
-              Guardar
+  const row = (e: RoutineExercise, i: number) => {
+    const expanded = open === i;
+    const steppers: [string, string, () => void, () => void][] = [
+      ['Series', String(e.sets), () => update(i, { sets: Math.max(1, e.sets - 1) }), () => update(i, { sets: e.sets + 1 })],
+      ['Reps', String(e.reps), () => update(i, { reps: Math.max(1, e.reps - 1) }), () => update(i, { reps: e.reps + 1 })],
+      ['Peso', formatKg(e.weightKg), () => update(i, { weightKg: Math.max(0, Math.round((e.weightKg - weightStep) * 100) / 100) }), () => update(i, { weightKg: Math.round((e.weightKg + weightStep) * 100) / 100 })],
+    ];
+    return (
+      <Animated.View layout={LinearTransition.springify().damping(18)} style={[styles.row, expanded && styles.rowOpen]}>
+        <View style={styles.rowHead}>
+          <PressableScale
+            accessibilityRole="link"
+            accessibilityLabel={`${exerciseName(e.exerciseId)}: ver cómo se hace`}
+            onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId, from: 'routine-view' } })}
+          >
+            <ExerciseThumb id={e.exerciseId} size={44} />
+          </PressableScale>
+          <Pressable accessibilityRole="button" accessibilityHint="Cambiar series, reps y peso" onPress={() => setOpen(expanded ? null : i)} style={styles.flex}>
+            <Text variant="cuerpoFuerte">{exerciseName(e.exerciseId)}</Text>
+            <Text variant="etiqueta" color={expanded ? colors.principal : colors.textoSecundario}>
+              {e.sets} series · {e.reps} reps · {formatKg(e.weightKg)}
             </Text>
           </Pressable>
-        }
-      />
-      <Text variant="etiqueta" color={colors.textoSecundario}>
-        Nombre
-      </Text>
-      <TextInput
-        value={d.name}
-        onChangeText={(name) => d.set({ name })}
-        placeholder="Pierna A"
-        placeholderTextColor={colors.textoSecundario}
-        style={styles.input}
-        accessibilityLabel="Nombre de la rutina"
-      />
-      <Text variant="etiqueta" color={colors.textoSecundario}>
-        Días que la haces
-      </Text>
-      <View style={styles.days}>
-        {WEEKDAYS.map((label, day) => (
-          <Chip key={label} size={44} round label={label} selected={d.days.includes(day)} onPress={() => toggleDay(day)} />
-        ))}
-      </View>
-      <Text variant="tituloM">Ejercicios · arrastra para ordenar</Text>
-      <DraggableList
-        items={d.exercises}
-        keyOf={(e) => `${e.exerciseId}-${d.exercises.indexOf(e)}`}
-        rowHeight={74}
-        onReorder={(exercises) => d.set({ exercises })}
-        renderItem={(e, i, handle) => (
-          <View style={styles.row}>
-            <View {...handle} style={styles.handle} accessibilityLabel="Arrastrar para ordenar">
-              <MaterialCommunityIcons name="drag-vertical" size={22} color={colors.textoSecundario} />
-            </View>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`${exerciseName(e.exerciseId)}: ver cómo se hace`}
-              onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId, from: 'routine-view' } })}
-            >
-              <ExerciseThumb id={e.exerciseId} size={44} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityHint="Cambiar series, reps y peso" onPress={() => setEditing(i)} style={styles.flex}>
-              <Text variant="cuerpoFuerte">{exerciseName(e.exerciseId)}</Text>
-              <Text variant="etiqueta" color={colors.textoSecundario}>
-                {e.sets} series · {e.reps} reps · {formatKg(e.weightKg)}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Quitar ${exerciseName(e.exerciseId)}`}
-              hitSlop={10}
-              onPress={() => d.set({ exercises: d.exercises.filter((_, j) => j !== i) })}
-            >
-              <Ionicons name="trash-outline" size={20} color={colors.coral} />
-            </Pressable>
-          </View>
-        )}
-      />
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push({ pathname: '/exercise/pick', params: { for: 'routine' } })}
-        style={styles.add}
-      >
-        <Ionicons name="add" size={20} color={colors.principal} />
-        <Text variant="cuerpoFuerte" color={colors.principal}>
-          Agregar ejercicio
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Quitar ${exerciseName(e.exerciseId)}`}
+            hitSlop={10}
+            onPress={() => {
+              setOpen(null);
+              d.set({ exercises: d.exercises.filter((_, j) => j !== i) });
+            }}
+          >
+            <Ionicons name="trash-outline" size={20} color={colors.coral} />
+          </Pressable>
+        </View>
+        {expanded ? (
+          <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(120)} style={styles.steppers}>
+            {steppers.map(([label, value, minus, plus]) => (
+              <View key={label} style={styles.stepper}>
+                <Text variant="etiqueta" color={colors.textoSecundario}>
+                  {label}
+                </Text>
+                <Text variant="tituloM">{value}</Text>
+                <Stepper label={label} onMinus={minus} onPlus={plus} />
+              </View>
+            ))}
+          </Animated.View>
+        ) : null}
+      </Animated.View>
+    );
+  };
+
+  return (
+    <Screen footer={<Button label={id ? 'Guardar cambios' : 'Guardar rutina'} icon="checkmark" onPress={save} />}>
+      <Header title={id ? 'Editar rutina' : 'Nueva rutina'} />
+      <Appear index={0}>
+        <Text variant="etiqueta" color={colors.textoSecundario} style={styles.label}>
+          Nombre
         </Text>
-      </Pressable>
+        <TextInput
+          value={d.name}
+          onChangeText={(name) => d.set({ name })}
+          placeholder="Ej.: Pierna A"
+          placeholderTextColor={colors.textoSecundario}
+          style={styles.input}
+          accessibilityLabel="Nombre de la rutina"
+        />
+      </Appear>
+      <Appear index={1}>
+        <Text variant="etiqueta" color={colors.textoSecundario} style={styles.label}>
+          Días que la haces
+        </Text>
+        <View style={styles.days}>
+          {WEEKDAYS.map((label, day) => (
+            <Chip key={label} size={44} round label={label} selected={d.days.includes(day)} onPress={() => toggleDay(day)} />
+          ))}
+        </View>
+      </Appear>
+      <Appear index={2}>
+        <Text variant="tituloM">Ejercicios</Text>
+        <Text variant="etiqueta" color={colors.textoSecundario}>
+          {d.exercises.length > 1 ? 'Arrastra ⋮ para ordenar · toca uno para ajustar series y peso' : 'Toca un ejercicio para ajustar series y peso'}
+        </Text>
+      </Appear>
+      {d.exercises.length ? (
+        <ReorderList
+          items={d.exercises}
+          keyOf={(e, i) => `${e.exerciseId}-${i}`}
+          rowHeight={76}
+          renderItem={row}
+          onReorder={(exercises) => {
+            setOpen(null);
+            d.set({ exercises });
+          }}
+        />
+      ) : null}
+      <PressableScale accessibilityRole="button" onPress={() => router.push({ pathname: '/exercise/pick', params: { for: 'routine' } })} style={styles.add}>
+        <Ionicons name="add-circle" size={22} color={colors.principal} />
+        <Text variant="cuerpoFuerte" color={colors.principal}>
+          {d.exercises.length ? 'Agregar ejercicio' : 'Agregar tu primer ejercicio'}
+        </Text>
+      </PressableScale>
       {id ? (
         <Pressable accessibilityRole="button" onPress={remove} style={styles.delete}>
+          <Ionicons name="trash-outline" size={18} color={colors.coral} />
           <Text variant="cuerpoFuerte" color={colors.coral}>
             Eliminar rutina
           </Text>
         </Pressable>
       ) : null}
-
-      {editing !== null && d.exercises[editing] ? (
-        <ExerciseSheet
-          exercise={d.exercises[editing]}
-          onChange={(patch) => updateExercise(editing, patch)}
-          onClose={() => setEditing(null)}
-        />
-      ) : null}
     </Screen>
   );
 }
 
-function ExerciseSheet({ exercise, onChange, onClose }: { exercise: RoutineExercise; onChange: (p: Partial<RoutineExercise>) => void; onClose: () => void }) {
-  const rows: [string, string, () => void, () => void][] = [
-    ['Series', String(exercise.sets), () => onChange({ sets: Math.max(1, exercise.sets - 1) }), () => onChange({ sets: exercise.sets + 1 })],
-    ['Reps', String(exercise.reps), () => onChange({ reps: Math.max(1, exercise.reps - 1) }), () => onChange({ reps: exercise.reps + 1 })],
-    ['Peso', formatKg(exercise.weightKg), () => onChange({ weightKg: Math.max(0, exercise.weightKg - 2.5) }), () => onChange({ weightKg: exercise.weightKg + 2.5 })],
-  ];
-  return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
-      <View style={styles.sheet}>
-        <Text variant="tituloM">{exerciseName(exercise.exerciseId)}</Text>
-        {rows.map(([label, value, minus, plus]) => (
-          <View key={label} style={styles.sheetRow}>
-            <View>
-              <Text variant="etiqueta" color={colors.textoSecundario}>
-                {label}
-              </Text>
-              <Text variant="cifra">{value}</Text>
-            </View>
-            <Stepper label={label} onMinus={minus} onPlus={plus} />
-          </View>
-        ))}
-        <Button label="Listo" onPress={onClose} />
-      </View>
-    </Modal>
-  );
-}
-
 const styles = StyleSheet.create({
+  flex: { flex: 1, gap: 2 },
+  label: { marginBottom: space.s },
   input: {
-    height: 52,
+    height: 54,
     borderRadius: radius.m,
     borderWidth: 1.5,
     borderColor: colors.principal,
@@ -183,42 +183,24 @@ const styles = StyleSheet.create({
     color: colors.texto,
     paddingHorizontal: space.l,
     fontFamily: fonts.semibold,
-    fontSize: 15,
+    fontSize: 16,
   },
   days: { flexDirection: 'row', justifyContent: 'space-between' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
-    height: 74,
-    paddingHorizontal: space.l,
-    borderRadius: radius.m,
-    borderWidth: 1,
-    borderColor: colors.borde,
-    backgroundColor: colors.superficie,
-  },
-  handle: { paddingVertical: 8 },
-  flex: { flex: 1, gap: 2 },
+  row: { borderRadius: radius.m, borderWidth: 1, borderColor: colors.borde, backgroundColor: colors.superficie, padding: space.m, gap: space.m },
+  rowOpen: { borderColor: colors.principal },
+  rowHead: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  steppers: { flexDirection: 'row', justifyContent: 'space-between', gap: space.s },
+  stepper: { flex: 1, alignItems: 'center', gap: 6, backgroundColor: colors.destacado, borderRadius: radius.s, paddingVertical: space.m },
   add: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.s,
-    height: 56,
+    height: 58,
     borderRadius: radius.m,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.principal,
   },
-  delete: { paddingVertical: space.xl },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
-  sheet: {
-    backgroundColor: colors.superficie,
-    borderTopLeftRadius: radius.l,
-    borderTopRightRadius: radius.l,
-    padding: space.xl,
-    paddingBottom: space.xxl * 2,
-    gap: space.l,
-  },
-  sheetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  delete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, paddingVertical: space.l },
 });

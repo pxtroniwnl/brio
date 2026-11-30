@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Alert, StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { findRecords } from '@/domain/rewards';
 import { formatKg, lastTimeLabel } from '@/domain/workout';
 import { rescheduleReminders } from '@/features/profile/reminders';
 import { ExerciseLink } from '@/features/exercises/ExerciseLink';
+import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { settleSession } from '@/features/rewards/finish';
 import { SetTable } from '@/features/session/SetTable';
 import { vibrateRestEnd } from '@/features/session/restAlarm';
@@ -13,7 +16,7 @@ import { useSession } from '@/features/session/store';
 import { getExercise } from '@/persistence/repos/exerciseRepo';
 import { getLastEntryOf } from '@/persistence/repos/sessionRepo';
 import { Badge } from '@/ui/components/Badge';
-import { BrioTip } from '@/ui/components/BrioTip';
+import { EmptyState } from '@/ui/components/EmptyState';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { IconButton } from '@/ui/components/Header';
@@ -21,7 +24,9 @@ import { NumberPicker } from '@/ui/components/NumberPicker';
 import { Screen } from '@/ui/components/Screen';
 import { Segments } from '@/ui/components/Segments';
 import { Text } from '@/ui/components/Text';
-import { colors, space } from '@/ui/tokens';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
+import { ProgressRing } from '@/ui/motion/ProgressRing';
+import { colors, radius, space } from '@/ui/tokens';
 import { formatClock, useNow } from '@/ui/useNow';
 
 type Editing = { kind: 'weight' | 'reps'; setIndex: number } | { kind: 'rest' } | null;
@@ -175,29 +180,45 @@ export default function ActiveSession() {
           </View>
         </Card>
       ) : (
-        <Card bordered>
-          <Text variant="tituloM">Agrega tu primer ejercicio</Text>
-          <Text color={colors.textoSecundario}>Busca por nombre, músculo o equipo.</Text>
-        </Card>
+        <EmptyState title="Agrega tu primer ejercicio" text="Busca por nombre, músculo o equipo. Puedes agregar los que quieras." mood="conGanas" size={110}>
+          <Button label="Agregar ejercicio" icon="add" onPress={() => router.push({ pathname: '/exercise/pick', params: { for: 'session' } })} />
+        </EmptyState>
       )}
 
-      {s.reaction ? <BrioTip text={s.reaction} mood="orgulloso" /> : null}
+      {s.reaction ? (
+        <Animated.View key={s.reaction} entering={ZoomIn.springify().damping(14)} style={styles.reaction}>
+          <BrioAlive size={60} mood="orgulloso" cheer={s.reaction} />
+          <View style={styles.bubble}>
+            <Text variant="cuerpoFuerte" color={colors.sobreAcento}>
+              {s.reaction}
+            </Text>
+          </View>
+        </Animated.View>
+      ) : null}
 
       <View style={styles.bottomRow}>
         {exercise ? (
           <Card
             color={s.rest ? colors.coral : colors.superficie}
             bordered={!s.rest}
-            style={styles.flex}
+            style={[styles.flex, styles.rest]}
             onPress={s.rest ? s.skipRest : () => setEditing({ kind: 'rest' })}
             accessibilityLabel={s.rest ? 'Saltar descanso' : 'Cambiar tiempo de descanso'}
           >
-            <Text variant="etiqueta" color={s.rest ? colors.sobreAcento : colors.textoSecundario}>
-              Descanso
-            </Text>
-            <Text variant="cifra" color={s.rest ? colors.sobreAcento : colors.texto}>
-              {formatClock(restLeft ?? exercise.restSec)}
-            </Text>
+            <ProgressRing
+              progress={s.rest && restLeft !== null ? restLeft / s.rest.totalSec : 1}
+              size={104}
+              stroke={8}
+              color={s.rest ? colors.sobreAcento : colors.principal}
+              track={s.rest ? 'rgba(0,0,0,0.15)' : colors.destacado}
+            >
+              <Text variant="tituloL" color={s.rest ? colors.sobreAcento : colors.texto}>
+                {formatClock(restLeft ?? exercise.restSec)}
+              </Text>
+              <Text variant="pestana" color={s.rest ? colors.sobreAcento : colors.textoSecundario}>
+                descanso
+              </Text>
+            </ProgressRing>
             <Text variant="etiqueta" color={s.rest ? colors.sobreAcento : colors.textoSecundario}>
               {s.rest ? 'Toca para saltar' : 'Toca para cambiar'}
             </Text>
@@ -212,7 +233,19 @@ export default function ActiveSession() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             {next ? 'Sigue' : 'Agregar'}
           </Text>
-          {next && nextInfo ? <ExerciseLink id={next.exerciseId} size={32} variant="tituloM" /> : <Text variant="tituloM">+ Ejercicio</Text>}
+          {next && nextInfo ? (
+            <View style={styles.nextRow}>
+              <ExerciseThumb id={next.exerciseId} size={40} />
+              <Text variant="tituloM" style={styles.flex} numberOfLines={2}>
+                {nextInfo.name}
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.nextRow}>
+              <Ionicons name="add-circle" size={36} color={colors.principal} />
+              <Text variant="tituloM">Ejercicio</Text>
+            </View>
+          )}
           {next ? (
             <Text variant="etiqueta" color={colors.textoSecundario}>
               {next.sets.length} × {next.sets[0]?.reps ?? 0} · {formatKg(next.sets[0]?.weightKg ?? 0)}
@@ -249,4 +282,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: space.s, marginTop: space.s },
   bottomRow: { flexDirection: 'row', gap: space.m },
   flex: { flex: 1 },
+  rest: { alignItems: 'center' },
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  reaction: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  bubble: { flex: 1, backgroundColor: colors.cielo, borderRadius: radius.m, borderBottomLeftRadius: 4, padding: space.m },
 });

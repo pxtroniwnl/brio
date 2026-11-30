@@ -3,8 +3,10 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { type WeightEntry, weightTrend } from '@/domain/bodyWeight';
 import { e1rmSeries, exercisesDone, nextSuggestion, trend, weeksWithoutImproving } from '@/domain/progress';
 import { weeklyStreak } from '@/domain/rewards';
+import { exerciseStrength, muscleStrength } from '@/domain/strength';
 import type { Profile, Session } from '@/domain/types';
 import { weekStart } from '@/domain/week';
 import { formatKg } from '@/domain/workout';
@@ -13,19 +15,22 @@ import { ExerciseLink } from '@/features/exercises/ExerciseLink';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { axisLabels, capitalize, monthName } from '@/features/progress/format';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
-import { getProfile } from '@/persistence/repos/profileRepo';
+import { getProfile, listBodyWeights } from '@/persistence/repos/profileRepo';
 import { getKv, setKv } from '@/persistence/repos/rewardsRepo';
 import { getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 import { AreaChart } from '@/ui/components/AreaChart';
 import { Badge } from '@/ui/components/Badge';
-import { BrioTip } from '@/ui/components/BrioTip';
+import { BodyMap, LEVEL_COLORS } from '@/ui/components/BodyMap';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { EmptyState } from '@/ui/components/EmptyState';
+import { GlowBackground } from '@/ui/components/GlowBackground';
 import { Screen } from '@/ui/components/Screen';
+import { SpeechBubble } from '@/ui/components/SpeechBubble';
 import { Text } from '@/ui/components/Text';
 import { AnimatedNumber } from '@/ui/motion/AnimatedNumber';
 import { Appear } from '@/ui/motion/Appear';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
 import { colors, radius, space } from '@/ui/tokens';
 
 const DAY = 24 * 3600 * 1000;
@@ -41,12 +46,14 @@ export default function ProgressTab() {
   const [exerciseId, setExerciseId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [tip, setTip] = useState<string | null>(null);
+  const [weights, setWeights] = useState<WeightEntry[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       const all = getFinishedSessionsSince(0);
       const t = Date.now();
       setSessions(all);
+      setWeights(listBodyWeights());
       setProfile(getProfile());
       setNow(t);
       // PRD metric: Progreso visits per week (hidden "Estadísticas de prueba").
@@ -88,6 +95,13 @@ export default function ProgressTab() {
   const rising = done.filter((id) => trend(sessions, id, now) === 'subiendo');
   const stalled = done.find((id) => trend(sessions, id, now) === 'estancado');
 
+  const mapFills = useMemo(() => {
+    if (!profile) return {};
+    const muscles = muscleStrength(exerciseStrength(sessions, profile.bodyWeightKg, profile.sex, profile.age), now);
+    return Object.fromEntries(muscles.map((m) => [m.muscle, { color: LEVEL_COLORS[m.level], opacity: m.dimmed ? 0.4 : 1 }]));
+  }, [sessions, profile, now]);
+  const weightDelta = weightTrend(weights, now)?.last30 ?? null;
+
   if (sessions.length === 0)
     return (
       <Screen tab>
@@ -101,6 +115,30 @@ export default function ProgressTab() {
         >
           <Button label="Ir a entrenar" icon="play" onPress={() => router.navigate('/')} />
         </EmptyState>
+        <Appear index={3}>
+          <Text variant="tituloM" style={styles.sectionTitle}>
+            Lo que vas a ver aquí
+          </Text>
+          <View style={styles.features}>
+            {[
+              { icon: 'trending-up', title: 'Tu fuerza', text: 'Cuánto subes en cada ejercicio, con tu 1RM estimado.' },
+              { icon: 'body', title: 'Mapa de fuerza', text: 'Tu nivel por músculo, de Principiante a Élite.' },
+              { icon: 'flame', title: 'Constancia', text: 'Semanas cumplidas, racha y resumen del mes.' },
+            ].map((f) => (
+              <Card key={f.title} bordered style={styles.feature}>
+                <View style={styles.featureIcon}>
+                  <Ionicons name={f.icon as 'body'} size={22} color={colors.principal} />
+                </View>
+                <View style={styles.flex}>
+                  <Text variant="cuerpoFuerte">{f.title}</Text>
+                  <Text variant="etiqueta" color={colors.textoSecundario}>
+                    {f.text}
+                  </Text>
+                </View>
+              </Card>
+            ))}
+          </View>
+        </Appear>
       </Screen>
     );
 
@@ -124,6 +162,16 @@ export default function ProgressTab() {
           ))}
         </View>
       </View>
+
+      {tip ? (
+        <Appear index={0} style={styles.brioRow}>
+          <View style={styles.brio}>
+            <GlowBackground size={150} />
+            <BrioAlive size={64} mood="feliz" />
+          </View>
+          <SpeechBubble text={capitalize(tip)} />
+        </Appear>
+      ) : null}
 
       {selected ? (
         <Appear index={1}>
@@ -178,10 +226,37 @@ export default function ProgressTab() {
               Tu nivel por músculo, comparado con personas como tú
             </Text>
           </View>
-          <Ionicons name="body" size={40} color={colors.principal} />
+          <BodyMap fills={mapFills} height={110} labels={false} />
           <Ionicons name="chevron-forward" size={18} color={colors.textoSecundario} />
         </Card>
       </Appear>
+
+      {weights.length > 1 ? (
+        <Appear index={3}>
+          <Card bordered onPress={() => router.push('/profile/weight')} accessibilityLabel="Ver peso corporal">
+            <View style={styles.weightHead}>
+              <View style={styles.flex}>
+                <Text variant="tituloM">Peso corporal</Text>
+                <Text variant="etiqueta" color={colors.textoSecundario}>
+                  {formatKg(weights[weights.length - 1].kg)}
+                  {weightDelta !== null
+                    ? ` · ${weightDelta > 0 ? '+' : weightDelta < 0 ? '−' : '±'}${formatKg(Math.abs(Math.round(weightDelta * 10) / 10))} en 30 días`
+                    : ''}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.textoSecundario} />
+            </View>
+            <AreaChart
+              points={weights.map((w) => ({ t: w.recordedAt, v: w.kg }))}
+              fill={colors.cielo}
+              line={colors.texto}
+              dot={colors.principal}
+              height={70}
+              labels={[]}
+            />
+          </Card>
+        </Appear>
+      ) : null}
 
       {inMonth.length ? (
         <Appear index={3}>
@@ -232,12 +307,6 @@ export default function ProgressTab() {
               </Card>
             ) : null}
           </View>
-        </Appear>
-      ) : null}
-
-      {tip ? (
-        <Appear index={4}>
-          <BrioTip text={capitalize(tip)} mood="feliz" />
         </Appear>
       ) : null}
 
@@ -314,6 +383,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.superficie,
   },
   flex: { flex: 1, gap: 2 },
+  brioRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  brio: { width: 76, height: 90, alignItems: 'center', justifyContent: 'center' },
+  features: { gap: space.s },
+  feature: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  featureIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.destacado,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  weightHead: { flexDirection: 'row', alignItems: 'center' },
   sectionTitle: { marginBottom: space.m },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
   cell: { flexBasis: '47%', flexGrow: 1, gap: 4 },

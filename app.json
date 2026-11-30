@@ -61,7 +61,9 @@
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
-          "note": "Org and project come from SENTRY_ORG / SENTRY_PROJECT; uploads need SENTRY_AUTH_TOKEN (docs/release.md)."
+          "organization": "pxtronind",
+          "project": "brio",
+          "note": "Source map uploads need SENTRY_AUTH_TOKEN (docs/release.md)."
         }
       ]
     ],

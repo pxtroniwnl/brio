@@ -25,14 +25,18 @@ npx eas-cli@latest init             # crea el proyecto y escribe su id en app.js
 2. Anota el **DSN**, el slug de la organización y el del proyecto.
 3. Crea un **Organization Auth Token** en Settings → Auth Tokens.
 
-Guárdalos como variables de EAS. El token, como secreto:
+Ya está hecho desde el CLI de Sentry:
+- el proyecto `pxtronind/brio` existe;
+- su DSN está guardado como variable de EAS (`EXPO_PUBLIC_SENTRY_DSN`, en preview y production);
+- la organización y el proyecto están en `app.json`.
+
+Para que los errores lleguen con el código legible (source maps), falta un **Organization Auth Token**: en sentry.io ve a Settings → Auth Tokens → Create New Token. Guárdalo como secreto de EAS:
 
 ```bash
-npx eas-cli@latest env:create --name EXPO_PUBLIC_SENTRY_DSN --value "<dsn>" --environment preview --environment production --visibility plaintext
-npx eas-cli@latest env:create --name SENTRY_ORG --value "<org>" --environment preview --environment production --visibility plaintext
-npx eas-cli@latest env:create --name SENTRY_PROJECT --value "<proyecto>" --environment preview --environment production --visibility plaintext
-npx eas-cli@latest env:create --name SENTRY_AUTH_TOKEN --value "<token>" --environment preview --environment production --visibility secret
+npx eas-cli@latest env:set --name SENTRY_AUTH_TOKEN --value "<token>" --environment preview --environment production --visibility secret
 ```
+
+**Comprobar que llega:** en una build instalada, mantén presionada la versión en "Sobre Brio" → Estadísticas de prueba → "Enviar error de prueba a Sentry". La app se cierra, y el error aparece en Sentry al volver a abrirla.
 
 Sin estas variables la app funciona igual, pero no envía reportes.
 

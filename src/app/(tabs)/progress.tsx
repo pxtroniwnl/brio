@@ -19,9 +19,13 @@ import { getFinishedSessionsSince } from '@/persistence/repos/sessionRepo';
 import { AreaChart } from '@/ui/components/AreaChart';
 import { Badge } from '@/ui/components/Badge';
 import { BrioTip } from '@/ui/components/BrioTip';
+import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
+import { EmptyState } from '@/ui/components/EmptyState';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
+import { AnimatedNumber } from '@/ui/motion/AnimatedNumber';
+import { Appear } from '@/ui/motion/Appear';
 import { colors, radius, space } from '@/ui/tokens';
 
 const DAY = 24 * 3600 * 1000;
@@ -50,7 +54,11 @@ export default function ProgressTab() {
       const stalled = exercisesDone(all).find((id) => trend(all, id, t) === 'estancado');
       setTip(
         stalled
-          ? say('plateau', { exercise: exerciseName(stalled).toLowerCase(), weeks: weeksWithoutImproving(all, stalled, t), next: nextSuggestion(all, stalled, t) ?? '' })
+          ? say('plateau', {
+              exercise: exerciseName(stalled).toLowerCase(),
+              weeks: weeksWithoutImproving(all, stalled, t),
+              next: nextSuggestion(all, stalled, t) ?? '',
+            })
           : all.length
             ? say('sessionEnd')
             : null,
@@ -72,14 +80,32 @@ export default function ProgressTab() {
   const weeksInMonth = Math.max(1, Math.ceil((now - weekStart(monthStart)) / (7 * DAY)));
   const streak = weeklyStreak(sessions, goal, now).current;
   const metWeeks = Array.from({ length: weeksInMonth }, (_, i) => weekStart(monthStart) + i * 7 * DAY).filter((w) => {
-    const days = new Set(sessions.filter((s) => s.startedAt >= w && s.startedAt < w + 7 * DAY).map((s) => new Date(s.startedAt).toDateString()));
+    const days = new Set(
+      sessions.filter((s) => s.startedAt >= w && s.startedAt < w + 7 * DAY).map((s) => new Date(s.startedAt).toDateString()),
+    );
     return days.size >= goal;
   }).length;
   const rising = done.filter((id) => trend(sessions, id, now) === 'subiendo');
   const stalled = done.find((id) => trend(sessions, id, now) === 'estancado');
 
+  if (sessions.length === 0)
+    return (
+      <Screen tab>
+        <Appear>
+          <Text variant="tituloXL">Progreso</Text>
+        </Appear>
+        <EmptyState
+          title="Tu progreso empieza aquí"
+          text="Después de tu primer entreno verás tu fuerza, tu constancia y tu mapa de fuerza."
+          mood="conGanas"
+        >
+          <Button label="Ir a entrenar" icon="play" onPress={() => router.navigate('/')} />
+        </EmptyState>
+      </Screen>
+    );
+
   return (
-    <Screen>
+    <Screen tab>
       <View style={styles.header}>
         <Text variant="tituloXL">Progreso</Text>
         <View style={styles.toggle}>
@@ -100,85 +126,118 @@ export default function ProgressTab() {
       </View>
 
       {selected ? (
-        <Card bordered>
-          <View style={styles.chartHead}>
-            <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={styles.dropdown}>
-              <ExerciseThumb id={selected} size={24} />
-              <Text variant="cuerpoFuerte" color={colors.sobrePrincipal}>
-                {exerciseName(selected)}
+        <Appear index={1}>
+          <Card bordered>
+            <View style={styles.chartHead}>
+              <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={styles.dropdown}>
+                <ExerciseThumb id={selected} size={24} />
+                <Text variant="cuerpoFuerte" color={colors.sobrePrincipal}>
+                  {exerciseName(selected)}
+                </Text>
+                <Ionicons name="chevron-down" size={16} color={colors.sobrePrincipal} />
+              </Pressable>
+              {delta ? (
+                <Badge
+                  label={`${delta > 0 ? '+' : '−'}${formatKg(Math.abs(Math.round(delta)))} en ${period === 'Mes' ? '1 mes' : period.toLowerCase()}`}
+                  color={colors.coral}
+                />
+              ) : null}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({
+                  pathname: '/progress/exercise/[id]',
+                  params: { id: selected },
+                })
+              }
+            >
+              <Text variant="cifra">
+                {formatKg(Math.round(latest))}{' '}
+                <Text variant="etiqueta" color={colors.textoSecundario}>
+                  fuerza estimada (1RM)
+                </Text>
               </Text>
-              <Ionicons name="chevron-down" size={16} color={colors.sobrePrincipal} />
             </Pressable>
-            {delta ? <Badge label={`${delta > 0 ? '+' : '−'}${formatKg(Math.abs(Math.round(delta)))} en ${period === 'Mes' ? '1 mes' : period.toLowerCase()}`} color={colors.coral} /> : null}
+            <AreaChart
+              points={series.map((p) => ({ t: p.t, v: p.e1rm }))}
+              fill={colors.cielo}
+              line={colors.texto}
+              dot={colors.principal}
+              labels={axisLabels(from, now)}
+            />
+          </Card>
+        </Appear>
+      ) : null}
+
+      <Appear index={2}>
+        <Card bordered style={styles.mapLink} onPress={() => router.push('/progress/map')} accessibilityLabel="Abrir mapa de fuerza">
+          <View style={styles.flex}>
+            <Text variant="tituloM">Mapa de fuerza</Text>
+            <Text variant="etiqueta" color={colors.textoSecundario}>
+              Tu nivel por músculo, comparado con personas como tú
+            </Text>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/progress/exercise/[id]', params: { id: selected } })}>
-            <Text variant="cifra">
-              {formatKg(Math.round(latest))}{' '}
+          <Ionicons name="body" size={40} color={colors.principal} />
+          <Ionicons name="chevron-forward" size={18} color={colors.textoSecundario} />
+        </Card>
+      </Appear>
+
+      {inMonth.length ? (
+        <Appear index={3}>
+          <Text variant="tituloM" style={styles.sectionTitle}>
+            Resumen de {monthName(month)}
+          </Text>
+          <View style={styles.grid}>
+            <Card bordered style={styles.cell}>
               <Text variant="etiqueta" color={colors.textoSecundario}>
-                fuerza estimada (1RM)
+                Sesiones
               </Text>
-            </Text>
-          </Pressable>
-          <AreaChart points={series.map((p) => ({ t: p.t, v: p.e1rm }))} fill={colors.cielo} line={colors.texto} dot={colors.principal} labels={axisLabels(from, now)} />
-        </Card>
-      ) : (
-        <Card bordered>
-          <Text color={colors.textoSecundario}>Tu progreso aparece después de tu primer entreno.</Text>
-        </Card>
-      )}
+              <AnimatedNumber value={inMonth.length} variant="tituloL" />
+              <Text variant="etiqueta">de {goal * weeksInMonth} planeadas</Text>
+            </Card>
+            <Card bordered style={styles.cell}>
+              <Text variant="etiqueta" color={colors.textoSecundario}>
+                Constancia
+              </Text>
+              <Text variant="tituloL">{Math.round((metWeeks / weeksInMonth) * 100)} %</Text>
+              <Text variant="etiqueta">
+                {streak} {streak === 1 ? 'semana seguida' : 'semanas seguidas'}
+              </Text>
+            </Card>
+            {rising.length ? (
+              <Card color={colors.coral} style={styles.cell}>
+                <Text variant="etiqueta" color={colors.sobreAcento}>
+                  Subiendo
+                </Text>
+                <Text variant="tituloM" color={colors.sobreAcento}>
+                  {rising.length} {rising.length === 1 ? 'ejercicio' : 'ejercicios'}
+                </Text>
+                <Text variant="etiqueta" color={colors.sobreAcento}>
+                  vs. {monthName((month + 11) % 12)}
+                </Text>
+              </Card>
+            ) : null}
+            {stalled ? (
+              <Card color={colors.principal} style={styles.cell}>
+                <Text variant="etiqueta" color={colors.sobrePrincipal}>
+                  Estancado
+                </Text>
+                <ExerciseLink id={stalled} size={32} variant="tituloM" color={colors.sobrePrincipal} />
+                <Text variant="etiqueta" color={colors.sobrePrincipal}>
+                  hace {weeksWithoutImproving(sessions, stalled, now)} semanas
+                </Text>
+              </Card>
+            ) : null}
+          </View>
+        </Appear>
+      ) : null}
 
-      <Pressable accessibilityRole="button" onPress={() => router.push('/progress/map')} style={styles.mapLink}>
-        <Text variant="cuerpoFuerte">Mapa de fuerza</Text>
-        <Ionicons name="chevron-forward" size={18} color={colors.textoSecundario} />
-      </Pressable>
-
-      <Text variant="tituloM">Resumen de {monthName(month)}</Text>
-      <View style={styles.grid}>
-        <Card bordered style={styles.cell}>
-          <Text variant="etiqueta" color={colors.textoSecundario}>
-            Sesiones
-          </Text>
-          <Text variant="tituloL">{inMonth.length}</Text>
-          <Text variant="etiqueta">de {goal * weeksInMonth} planeadas</Text>
-        </Card>
-        <Card bordered style={styles.cell}>
-          <Text variant="etiqueta" color={colors.textoSecundario}>
-            Constancia
-          </Text>
-          <Text variant="tituloL">{Math.round((metWeeks / weeksInMonth) * 100)} %</Text>
-          <Text variant="etiqueta">
-            {streak} {streak === 1 ? 'semana seguida' : 'semanas seguidas'}
-          </Text>
-        </Card>
-        <Card color={colors.coral} style={styles.cell}>
-          <Text variant="etiqueta" color={colors.sobreAcento}>
-            Subiendo
-          </Text>
-          <Text variant="tituloM" color={colors.sobreAcento}>
-            {rising.length} {rising.length === 1 ? 'ejercicio' : 'ejercicios'}
-          </Text>
-          <Text variant="etiqueta" color={colors.sobreAcento}>
-            vs. {monthName((month + 11) % 12)}
-          </Text>
-        </Card>
-        <Card color={colors.principal} style={styles.cell}>
-          <Text variant="etiqueta" color={colors.sobrePrincipal}>
-            Estancado
-          </Text>
-          {stalled ? (
-            <ExerciseLink id={stalled} size={32} variant="tituloM" color={colors.sobrePrincipal} />
-          ) : (
-            <Text variant="tituloM" color={colors.sobrePrincipal}>
-              Ninguno
-            </Text>
-          )}
-          <Text variant="etiqueta" color={colors.sobrePrincipal}>
-            {stalled ? `hace ${weeksWithoutImproving(sessions, stalled, now)} semanas` : '¡Todo avanza!'}
-          </Text>
-        </Card>
-      </View>
-
-      {tip ? <BrioTip text={capitalize(tip)} mood="feliz" /> : null}
+      {tip ? (
+        <Appear index={4}>
+          <BrioTip text={capitalize(tip)} mood="feliz" />
+        </Appear>
+      ) : null}
 
       <Modal visible={picking} transparent animationType="slide" onRequestClose={() => setPicking(false)}>
         <Pressable style={styles.backdrop} onPress={() => setPicking(false)} accessibilityLabel="Cerrar" />
@@ -210,11 +269,29 @@ export default function ProgressTab() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  toggle: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borde, padding: 4 },
-  toggleItem: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  toggle: {
+    flexDirection: 'row',
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.borde,
+    padding: 4,
+  },
+  toggleItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+  },
   toggleOn: { backgroundColor: colors.principal },
-  chartHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  chartHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -234,6 +311,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borde,
     backgroundColor: colors.superficie,
   },
+  flex: { flex: 1, gap: 2 },
+  sectionTitle: { marginBottom: space.m },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
   cell: { flexBasis: '47%', flexGrow: 1, gap: 4 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
@@ -245,5 +324,10 @@ const styles = StyleSheet.create({
     padding: space.xl,
     gap: space.m,
   },
-  option: { paddingVertical: space.s, flexDirection: 'row', alignItems: 'center', gap: space.m },
+  option: {
+    paddingVertical: space.s,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+  },
 });

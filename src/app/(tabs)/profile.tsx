@@ -47,7 +47,7 @@ export default function ProfileTab() {
   const reminder = p.reminder ? `${p.reminder.days.map((d) => WEEKDAYS[d]).join(' ')} · ${formatTime(p.reminder.time)}` : 'Apagado';
 
   return (
-    <Screen tab>
+    <Screen tab background="profile">
       <Appear index={0}>
         <Text variant="tituloXL">Perfil</Text>
       </Appear>

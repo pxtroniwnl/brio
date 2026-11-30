@@ -124,3 +124,8 @@ Pantallas sin frame en Figma, hechas con los mismos componentes: editar perfil, 
 | `ExercisePhoto` | Foto del ejercicio como fondo de tarjeta, con degradado ("Hoy toca", rutinas) |
 
 Regla de contenido: **solo datos reales**. Nada de "—", ceros ni "próximamente". Una sección sin datos se oculta, y una pantalla vacía usa `EmptyState`.
+
+## Fondos y bordes de scroll
+
+- `ScreenBackground`: manchas muy tenues (opacidad 0,06–0,10) de amarillo, cielo y coral detrás de cada pantalla, que derivan lentamente. Cada pestaña tiene su composición (`Screen background="home|routines|progress|profile"`).
+- `EdgeFade`: degradado del color de fondo en el borde superior e inferior del área con scroll (y sobre el botón fijo o la barra de pestañas), para que el contenido se difumine en vez de cortarse. La barra de pestañas usa el mismo color de fondo y no tiene borde superior.

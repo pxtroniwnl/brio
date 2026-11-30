@@ -119,7 +119,7 @@ export default function Home() {
   // Nothing saved yet: Brio, the ways to start, and something to learn.
   if (!last && !active && routines.length === 0) {
     return (
-      <Screen tab>
+      <Screen tab background="home">
         {header}
         <Appear index={1}>
           <Card color={colors.destacado} style={styles.startCard}>
@@ -177,7 +177,7 @@ export default function Home() {
   for (const r of routines) for (const d of r.days) if (!plannedDays.has(d)) plannedDays.set(d, r);
 
   return (
-    <Screen tab>
+    <Screen tab background="home">
       {header}
 
       <Appear index={1}>

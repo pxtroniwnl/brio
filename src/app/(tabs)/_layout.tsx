@@ -38,7 +38,8 @@ export default function TabsLayout() {
         headerShown: false,
         animation: 'shift',
         sceneStyle: { backgroundColor: colors.fondo },
-        tabBarStyle: { backgroundColor: colors.superficie, borderTopColor: colors.borde, height: 84, paddingTop: 8 },
+        // Same color as the screens with no top border, so content fades into the bar instead of hitting a line.
+        tabBarStyle: { backgroundColor: colors.fondo, borderTopWidth: 0, elevation: 0, height: 84, paddingTop: 8 },
         tabBarActiveTintColor: colors.principal,
         tabBarInactiveTintColor: colors.textoSecundario,
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 12, marginTop: 4 },

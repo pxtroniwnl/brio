@@ -139,7 +139,7 @@ export default function RoutinesTab() {
 
   if (routines.length === 0) {
     return (
-      <Screen tab>
+      <Screen tab background="routines">
         <Appear>
           <Text variant="tituloXL">Rutinas</Text>
         </Appear>
@@ -161,7 +161,7 @@ export default function RoutinesTab() {
   }
 
   return (
-    <Screen tab>
+    <Screen tab background="routines">
       <Appear index={0} style={styles.header}>
         <View style={styles.brio}>
           <GlowBackground size={140} />

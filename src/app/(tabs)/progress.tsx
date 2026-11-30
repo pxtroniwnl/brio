@@ -104,7 +104,7 @@ export default function ProgressTab() {
 
   if (sessions.length === 0)
     return (
-      <Screen tab>
+      <Screen tab background="progress">
         <Appear>
           <Text variant="tituloXL">Progreso</Text>
         </Appear>
@@ -143,7 +143,7 @@ export default function ProgressTab() {
     );
 
   return (
-    <Screen tab>
+    <Screen tab background="progress">
       <View style={styles.header}>
         <Text variant="tituloXL">Progreso</Text>
         <View style={styles.toggle}>

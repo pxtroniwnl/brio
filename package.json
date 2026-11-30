@@ -33,6 +33,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "babel-plugin-inline-import": "^3.0.0",
@@ -55,7 +56,8 @@
     "build:exercises": "node scripts/build-exercises.mts",
     "brand": "uv run --no-project --with pillow python scripts/build_brand.py",
     "build:media": "node scripts/build-exercise-media.mts",
-    "build:thumbs": "uv run --no-project --with pillow python scripts/build_exercise_thumbs.py"
+    "build:thumbs": "uv run --no-project --with pillow python scripts/build_exercise_thumbs.py",
+    "e2e": "playwright test"
   },
   "private": true,
   "allowScripts": {
@@ -64,6 +66,10 @@
     "esbuild@0.28.2": true
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/e2e/"
+    ]
   }
 }

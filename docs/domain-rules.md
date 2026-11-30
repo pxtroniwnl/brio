@@ -67,6 +67,15 @@ Cada regla del [PRD](PRD.md) vive en una función pura de `src/domain`, con prue
 | Equilibrio (músculos en Intermedio+) | 5 / 10 / 15 | `medalValues` |
 | Volumen (toneladas totales) | 10 / 100 / 500 | `medalValues` |
 
+## Composición corporal (`bodyComposition.ts`, `bodyWeight.ts`)
+
+| Regla | Dónde |
+|---|---|
+| IMC = kg / m² y categorías de la OMS | `bmi`, `bmiCategory` |
+| % de grasa estimado con CUN-BAE e intervalo del 95 % (±1,96 × SEE por sexo) | `estimateBodyFat`, [ADR 0011](adr/0011-composicion-corporal-cun-bae.md) |
+| Cambio de peso a 30 días y desde el inicio | `weightTrend` |
+| El estimado y el IMC se guardan con cada registro; una medición reciente (30 días) lo reemplaza | `profileRepo.addBodyWeight`, `features/body/BodyCard.currentFat` |
+
 ## Importar (`csvImport.ts`)
 
 | Regla del PRD | Dónde |

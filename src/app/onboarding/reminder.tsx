@@ -30,6 +30,7 @@ export default function ReminderStep() {
     <StepLayout
       step={4}
       segments={4}
+      cheer={reminder.days.length + reminder.time}
       brio={{ kind: 'ask', text: 'Yo te aviso a tu hora para que no se te pase.' }}
       question="¿Cuándo sueles ir al gym?"
       cta="Terminar"

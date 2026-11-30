@@ -18,6 +18,7 @@ export default function GoalStep() {
     <StepLayout
       step={3}
       segments={4}
+      cheer={draft.goal}
       brio={{ kind: 'ask', text: 'Cuéntame qué buscas y te doy consejos a tu medida.' }}
       question="¿Cuál es tu objetivo principal?"
       onContinue={() => router.push('/onboarding/reminder')}

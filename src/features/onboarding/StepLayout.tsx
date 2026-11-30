@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { BrioAvatar } from '@/ui/components/BrioAvatar';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
 import { Button } from '@/ui/components/Button';
 import { Screen } from '@/ui/components/Screen';
 import { Segments } from '@/ui/components/Segments';
@@ -16,6 +16,10 @@ interface Props {
   segments: number;
   /** "greet" = bubble above a large Brio (1a); "ask" = small Brio beside the bubble (1b–1d). */
   brio?: { kind: 'greet' | 'ask'; text: string };
+  /** Changes when the person picks something, so Brio jumps. */
+  cheer?: string | number;
+  /** Content between Brio's card and the question (the name field on step 1). */
+  intro?: ReactNode;
   question: string;
   hint?: string;
   children: ReactNode;
@@ -47,16 +51,17 @@ export function StepLayout(p: Props) {
           <View style={styles.bubble}>
             <Text style={styles.center}>{p.brio.text}</Text>
           </View>
-          <BrioAvatar size={70} />
+          <BrioAlive size={70} mood="feliz" cheer={p.cheer} />
         </View>
       ) : p.brio ? (
         <View style={[styles.brioCard, styles.ask]}>
-          <BrioAvatar size={56} />
+          <BrioAlive size={56} mood="conGanas" cheer={p.cheer} />
           <Text variant="cuerpoFuerte" color={colors.sobreAcento} style={styles.flex}>
             {p.brio.text}
           </Text>
         </View>
       ) : null}
+      {p.intro}
       <Text variant="tituloXL">{p.question}</Text>
       {p.hint ? <Text color={colors.textoSecundario}>{p.hint}</Text> : null}
       {p.children}

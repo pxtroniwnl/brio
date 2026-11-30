@@ -89,6 +89,7 @@ README_SCREENS = [
     "5-rutinas",
     "4-progreso",
     "7c-logros",
+    "8-composicion-corporal",
 ]
 
 

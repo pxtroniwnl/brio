@@ -129,3 +129,9 @@ Regla de contenido: **solo datos reales**. Nada de "—", ceros ni "próximament
 
 - `ScreenBackground`: manchas muy tenues (opacidad 0,06–0,10) de amarillo, cielo y coral detrás de cada pantalla, que derivan lentamente. Cada pestaña tiene su composición (`Screen background="home|routines|progress|profile"`).
 - `EdgeFade`: degradado del color de fondo en el borde superior e inferior del área con scroll (y sobre el botón fijo o la barra de pestañas), para que el contenido se difumine en vez de cortarse. La barra de pestañas usa el mismo color de fondo y no tiene borde superior.
+
+## Campos numéricos
+
+- `NumberField`: todo número editable (edad, altura, peso, series, reps, % de grasa, descanso) se puede escribir con el teclado además de los botones − / + y los chips. Acepta coma o punto, se ajusta a su rango y vuelve al valor anterior si el texto no es un número (`parseNumber` en `ui/components/parse.ts`). En iOS, una barra con "Listo" cierra el teclado numérico.
+- `TimeField`: la hora del recordatorio acepta "7:30", "1930" o "6:30 pm" (`parseTime`).
+- Los pesos se escriben en la unidad del perfil (kg o lb) y se guardan en kg (`kgToDisplay` / `displayToKg`).

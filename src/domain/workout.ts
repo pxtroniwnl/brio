@@ -57,6 +57,14 @@ export const formatKg = (kg: number): string => {
   return `${Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',')} ${displayUnit}`;
 };
 
+/** Kg → number in the display unit (one decimal in lb). */
+export const kgToDisplay = (kg: number): number => (displayUnit === 'lb' ? Math.round((kg / KG_PER_LB) * 10) / 10 : kg);
+
+/** Number typed in the display unit → kg. */
+export const displayToKg = (v: number): number => (displayUnit === 'lb' ? Math.round(v * KG_PER_LB * 100) / 100 : v);
+
+export const getDisplayUnit = () => displayUnit;
+
 /** "8,9 t" above one tonne, otherwise "450 kg". */
 export const formatVolume = (kg: number): string =>
   kg >= 1000 ? `${(kg / 1000).toFixed(1).replace('.', ',')} t` : formatKg(Math.round(kg));

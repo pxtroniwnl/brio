@@ -5,7 +5,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { findRecords } from '@/domain/rewards';
-import { formatKg, lastTimeLabel } from '@/domain/workout';
+import { displayToKg, formatKg, kgToDisplay, lastTimeLabel } from '@/domain/workout';
 import { rescheduleReminders } from '@/features/profile/reminders';
 import { ExerciseLink } from '@/features/exercises/ExerciseLink';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
@@ -117,12 +117,12 @@ export default function ActiveSession() {
     return editing.kind === 'weight'
       ? {
           title: `Peso · serie ${editing.setIndex + 1}`,
-          value: set.weightKg,
+          value: kgToDisplay(set.weightKg),
           step: 2.5,
           min: 0,
           quick: [-5, -2.5, 2.5, 5],
-          format: formatKg,
-          submit: (v: number) => s.updateSet(editing.setIndex, { weightKg: v }),
+          format: (v: number) => formatKg(displayToKg(v)),
+          submit: (v: number) => s.updateSet(editing.setIndex, { weightKg: displayToKg(v) }),
         }
       : {
           title: `Reps · serie ${editing.setIndex + 1}`,

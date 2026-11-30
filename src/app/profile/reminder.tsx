@@ -12,6 +12,7 @@ import { Chip } from '@/ui/components/Chip';
 import { Header } from '@/ui/components/Header';
 import { Screen } from '@/ui/components/Screen';
 import { StepButton } from '@/ui/components/Stepper';
+import { TimeField } from '@/ui/components/TimeField';
 import { Text } from '@/ui/components/Text';
 import { colors, space } from '@/ui/tokens';
 
@@ -52,7 +53,7 @@ export default function ReminderSettings() {
         <>
           <Card bordered style={styles.row}>
             <StepButton size={48} round text="–" a11y="Menos 15 minutos" onPress={() => setR({ ...r, time: addMinutes(r.time, -15) })} />
-            <Text variant="tituloXL">{formatTime(r.time)}</Text>
+            <TimeField label="Hora del recordatorio" value={r.time} format={formatTime} onChange={(time) => setR({ ...r, time })} />
             <StepButton size={48} round text="+" a11y="Más 15 minutos" onPress={() => setR({ ...r, time: addMinutes(r.time, 15) })} />
           </Card>
           <Text variant="tituloM">Días</Text>

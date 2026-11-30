@@ -12,6 +12,7 @@ import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { Chip } from '@/ui/components/Chip';
 import { Header } from '@/ui/components/Header';
+import { NumberField } from '@/ui/components/NumberField';
 import { Screen } from '@/ui/components/Screen';
 import { Stepper } from '@/ui/components/Stepper';
 import { Text } from '@/ui/components/Text';
@@ -23,7 +24,7 @@ const KG_PER_LB = 0.45359237;
 export default function EditProfile() {
   const [p, setP] = useState<Profile>(() => getProfile()!);
   const set = (patch: Partial<Profile>) => setP((x) => ({ ...x, ...patch }));
-  const shown = Math.round(p.unit === 'kg' ? p.bodyWeightKg : p.bodyWeightKg / KG_PER_LB);
+  const shown = Math.round((p.unit === 'kg' ? p.bodyWeightKg : p.bodyWeightKg / KG_PER_LB) * 10) / 10;
   const setWeight = (v: number) => set({ bodyWeightKg: Math.round((p.unit === 'kg' ? v : v * KG_PER_LB) * 10) / 10 });
   const save = () => {
     const before = getProfile()!;
@@ -52,9 +53,7 @@ export default function EditProfile() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Peso corporal
           </Text>
-          <Text variant="cifra">
-            {shown} <Text color={colors.textoSecundario}>{p.unit}</Text>
-          </Text>
+          <NumberField label="Peso corporal" value={shown} min={30} max={660} decimals={1} suffix={p.unit} onChange={setWeight} />
         </View>
         <Stepper label="peso" onMinus={() => setWeight(shown - 1)} onPlus={() => setWeight(shown + 1)} />
       </Card>
@@ -63,9 +62,7 @@ export default function EditProfile() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Edad
           </Text>
-          <Text variant="cifra">
-            {p.age} <Text color={colors.textoSecundario}>años</Text>
-          </Text>
+          <NumberField label="Edad" value={p.age} min={14} max={90} suffix="años" onChange={(age) => set({ age })} />
         </View>
         <Stepper label="edad" onMinus={() => set({ age: Math.max(14, p.age - 1) })} onPlus={() => set({ age: Math.min(90, p.age + 1) })} />
       </Card>
@@ -74,9 +71,14 @@ export default function EditProfile() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Altura
           </Text>
-          <Text variant="cifra">
-            {p.heightCm ?? 170} <Text color={colors.textoSecundario}>cm</Text>
-          </Text>
+          <NumberField
+            label="Altura"
+            value={p.heightCm ?? 170}
+            min={120}
+            max={230}
+            suffix="cm"
+            onChange={(heightCm) => set({ heightCm })}
+          />
         </View>
         <Stepper
           label="altura"

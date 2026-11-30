@@ -12,12 +12,13 @@ import { setKv } from '@/persistence/repos/rewardsRepo';
 import { BrioAvatar } from '@/ui/components/BrioAvatar';
 import { Card } from '@/ui/components/Card';
 import { Chip } from '@/ui/components/Chip';
+import { NumberField } from '@/ui/components/NumberField';
 import { Stepper } from '@/ui/components/Stepper';
 import { Text } from '@/ui/components/Text';
 import { colors, space } from '@/ui/tokens';
 
 const KG_PER_LB = 0.45359237;
-const toUnit = (kg: number, unit: WeightUnit) => Math.round(unit === 'kg' ? kg : kg / KG_PER_LB);
+const toUnit = (kg: number, unit: WeightUnit) => Math.round((unit === 'kg' ? kg : kg / KG_PER_LB) * 10) / 10;
 const toKg = (v: number, unit: WeightUnit) => Math.round((unit === 'kg' ? v : v * KG_PER_LB) * 10) / 10;
 
 export default function BodyStep() {
@@ -48,11 +49,7 @@ export default function BodyStep() {
         <View style={styles.chips} accessibilityRole="radiogroup">
           <Chip label="Hombre" selected={sexChosen && draft.sex === 'male'} onPress={() => chooseSex('male')} />
           <Chip label="Mujer" selected={sexChosen && draft.sex === 'female'} onPress={() => chooseSex('female')} />
-          <Chip
-            label="Prefiero no decir"
-            selected={sexChosen && draft.sex === 'unspecified'}
-            onPress={() => chooseSex('unspecified')}
-          />
+          <Chip label="Prefiero no decir" selected={sexChosen && draft.sex === 'unspecified'} onPress={() => chooseSex('unspecified')} />
         </View>
       </Card>
       <Card bordered style={styles.row}>
@@ -60,9 +57,7 @@ export default function BodyStep() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Edad
           </Text>
-          <Text variant="cifra">
-            {draft.age} <Text color={colors.textoSecundario}>años</Text>
-          </Text>
+          <NumberField label="Edad" value={draft.age} min={14} max={90} suffix="años" onChange={(age) => update({ age })} />
         </View>
         <Stepper
           label="edad"
@@ -75,9 +70,14 @@ export default function BodyStep() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Altura
           </Text>
-          <Text variant="cifra">
-            {draft.heightCm ?? 170} <Text color={colors.textoSecundario}>cm</Text>
-          </Text>
+          <NumberField
+            label="Altura"
+            value={draft.heightCm ?? 170}
+            min={120}
+            max={230}
+            suffix="cm"
+            onChange={(heightCm) => update({ heightCm })}
+          />
           {draft.unit === 'lb' ? (
             <Text variant="etiqueta" color={colors.textoSecundario}>
               {feetInches(draft.heightCm ?? 170)}
@@ -95,9 +95,7 @@ export default function BodyStep() {
           <Text variant="etiqueta" color={colors.textoSecundario}>
             Peso corporal
           </Text>
-          <Text variant="cifra">
-            {shown} <Text color={colors.textoSecundario}>{draft.unit}</Text>
-          </Text>
+          <NumberField label="Peso corporal" value={shown} min={30} max={660} decimals={1} suffix={draft.unit} onChange={setWeight} />
           <View style={styles.chips}>
             <Chip label="kg" selected={draft.unit === 'kg'} onPress={() => update({ unit: 'kg' })} />
             <Chip label="lb" selected={draft.unit === 'lb'} onPress={() => update({ unit: 'lb' })} />

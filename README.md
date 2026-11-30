@@ -43,6 +43,9 @@ El objetivo del MVP es que al menos 3 de 5 testers sigan registrando en la seman
   <img src="docs/screenshots/4c-mapa-de-fuerza.png" width="190" alt="Mapa de fuerza" />
   <img src="docs/screenshots/7c-logros.png" width="190" alt="Logros" />
 </p>
+<p align="center">
+  <img src="docs/screenshots/8-composicion-corporal.png" width="190" alt="Composición corporal" />
+</p>
 
 El diseño viene de Figma (estilo oscuro, fuente Figtree, amarillo `#FFE391`, cielo `#B7DDF2`, coral `#FF5E5C`). Cada pantalla está mapeada a su frame en el [sistema de diseño](docs/design-system.md).
 
@@ -50,7 +53,7 @@ El diseño viene de Figma (estilo oscuro, fuente Figtree, amarillo `#FFE391`, ci
 
 | Flujo | Funciones |
 |---|---|
-| **Primer uso** | Portada y encuesta de 5 pasos: experiencia, días por semana, objetivo, recordatorio y tu cuerpo (sexo, edad, peso). |
+| **Primer uso** | Portada y encuesta de 5 pasos: experiencia, días por semana, objetivo, recordatorio y tu cuerpo (sexo, edad, altura, peso). Cada número se puede escribir con el teclado o ajustar con − / +. |
 | **Entrenar** | Repetir la última sesión o la rutina de hoy, sesión libre, series precargadas, check de un toque, "+ Serie igual", temporizador de descanso que vibra aunque la app esté en segundo plano, pausa, récords marcados en vivo y reacciones de Brio. |
 | **Rutinas** | Rutinas ilimitadas con días planeados, editar y arrastrar para ordenar, plantillas para empezar, biblioteca de 1.319 ejercicios con pasos en español y ejercicios propios. |
 | **Cómo se hace** | Vista previa de cada ejercicio en todas las pantallas (tocarla abre los pasos) y animación con la foto de inicio y la de final; si no hay foto, la figura del músculo que trabaja. |

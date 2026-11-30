@@ -45,7 +45,12 @@ export default function ActiveSession() {
   );
   const { history, current } = s;
   const recordSets = useMemo(
-    () => (session ? findRecords(history, session).filter((h) => h.exerciseIndex === current).map((h) => h.setIndex) : []),
+    () =>
+      session
+        ? findRecords(history, session)
+            .filter((h) => h.exerciseIndex === current)
+            .map((h) => h.setIndex)
+        : [],
     [session, history, current],
   );
 
@@ -133,7 +138,15 @@ export default function ActiveSession() {
   return (
     <Screen footer={<Button label="Terminar entrenamiento" onPress={finish} />}>
       <View style={styles.header}>
-        <IconButton icon="chevron-back" label="Volver al inicio; el entreno sigue guardado" onPress={() => router.back()} />
+        <IconButton
+          icon="chevron-back"
+          label="Volver al inicio; el entreno sigue guardado"
+          onPress={() => {
+            // Leaving a workout that never got an exercise discards it instead of leaving it "in progress".
+            if (session.exercises.length === 0) s.discard();
+            router.back();
+          }}
+        />
         <View style={styles.title}>
           <Text variant="tituloM">{session.name}</Text>
           <Text variant="etiqueta" color={colors.textoSecundario}>
@@ -144,9 +157,7 @@ export default function ActiveSession() {
         <IconButton icon={s.pausedAt ? 'play' : 'pause'} label={s.pausedAt ? 'Reanudar' : 'Pausar'} onPress={s.togglePause} />
       </View>
 
-      {session.exercises.length > 0 ? (
-        <Segments count={session.exercises.length} filled={s.current + 1} onPress={s.goTo} />
-      ) : null}
+      {session.exercises.length > 0 ? <Segments count={session.exercises.length} filled={s.current + 1} onPress={s.goTo} /> : null}
 
       {exercise && info ? (
         <Card bordered>
@@ -180,8 +191,17 @@ export default function ActiveSession() {
           </View>
         </Card>
       ) : (
-        <EmptyState title="Agrega tu primer ejercicio" text="Busca por nombre, músculo o equipo. Puedes agregar los que quieras." mood="conGanas" size={110}>
-          <Button label="Agregar ejercicio" icon="add" onPress={() => router.push({ pathname: '/exercise/pick', params: { for: 'session' } })} />
+        <EmptyState
+          title="Agrega tu primer ejercicio"
+          text="Busca por nombre, músculo o equipo. Puedes agregar los que quieras."
+          mood="conGanas"
+          size={110}
+        >
+          <Button
+            label="Agregar ejercicio"
+            icon="add"
+            onPress={() => router.push({ pathname: '/exercise/pick', params: { for: 'session' } })}
+          />
         </EmptyState>
       )}
 

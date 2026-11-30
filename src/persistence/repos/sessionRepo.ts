@@ -109,7 +109,13 @@ export function getActiveSession(): Session | null {
     .orderBy(desc(session.startedAt))
     .limit(1)
     .all();
-  return hydrate(row)[0] ?? null;
+  const active = hydrate(row)[0] ?? null;
+  // An abandoned workout with no exercises is not "in progress": drop it so it never blocks Home.
+  if (active && active.exercises.length === 0) {
+    deleteSession(active.id);
+    return null;
+  }
+  return active;
 }
 
 export function getLastFinishedSession(before = Number.MAX_SAFE_INTEGER): Session | null {
@@ -120,7 +126,13 @@ export function getLastFinishedSession(before = Number.MAX_SAFE_INTEGER): Sessio
     .orderBy(desc(session.startedAt))
     .limit(1)
     .all();
-  return hydrate(row)[0] ?? null;
+  const active = hydrate(row)[0] ?? null;
+  // An abandoned workout with no exercises is not "in progress": drop it so it never blocks Home.
+  if (active && active.exercises.length === 0) {
+    deleteSession(active.id);
+    return null;
+  }
+  return active;
 }
 
 /** The finished session with the same name before `s`, to compare in the summary. */
@@ -134,7 +146,13 @@ export function getPreviousSameName(s: Session): Session | null {
     .orderBy(desc(session.startedAt))
     .limit(1)
     .all();
-  return hydrate(row)[0] ?? null;
+  const active = hydrate(row)[0] ?? null;
+  // An abandoned workout with no exercises is not "in progress": drop it so it never blocks Home.
+  if (active && active.exercises.length === 0) {
+    deleteSession(active.id);
+    return null;
+  }
+  return active;
 }
 
 export function getFinishedSessionsSince(t: number): Session[] {

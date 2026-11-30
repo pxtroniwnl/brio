@@ -48,7 +48,35 @@ npx eas-cli@latest build -p android --profile preview
 
 Al terminar, EAS da un link y un QR. Mándalo a los testers de Android: lo abren en el teléfono, aceptan "instalar apps de fuentes desconocidas" y listo.
 
-## 3. iPhone: TestFlight
+## 3. iPhone gratis: Expo Go + EAS Update
+
+Sin la cuenta Apple Developer, la forma gratis de tener Brio en un iPhone es **Expo Go**: la app se publica con **EAS Update** y se abre desde Expo Go.
+- No necesita tu computadora encendida.
+- Cada cambio que publiques les llega solo.
+- No tiene ícono propio, porque se abre dentro de Expo Go.
+
+**Cómo la abre cada persona:**
+1. Instala **Expo Go** desde la App Store (gratis). No necesita cuenta.
+2. Escanea este QR con la **cámara** del iPhone, o abre el link en Safari:
+   `exp://u.expo.dev/e629f77d-2cc8-4210-b71c-8c13afed905b?channel-name=preview&runtime-version=1.0.0`
+
+   <img src="brand/expo-go-qr.png" width="180" alt="QR de Brio en Expo Go" />
+3. La próxima vez aparece en "Recently opened" dentro de Expo Go.
+
+El link es fijo: siempre abre la última versión publicada en el canal `preview`.
+
+**Publicar un cambio (iPhone):**
+```bash
+npx eas-cli@latest update --channel preview --environment preview --platform ios --message "qué cambió"
+SENTRY_AUTH_TOKEN=<token> npx sentry-expo-upload-sourcemaps dist   # errores legibles en Sentry
+```
+
+**Notas:**
+- Si cambias `version` en `app.json`, el `runtime-version` del link cambia también: hay que mandar el link nuevo.
+- Expo Go de la App Store corre un solo SDK (hoy el 58). Si Expo lanza uno nuevo y Expo Go se actualiza, hay que subir Brio a ese SDK para que siga abriendo.
+- **Android:** el APK de la build 1 se hizo antes de instalar `expo-updates`, así que no recibe estas actualizaciones. Una build `preview` nueva sí las recibe con `--platform android` (o sin `--platform`, para ambos).
+
+## 4. iPhone con cuenta de pago: TestFlight
 
 Necesitas la cuenta **Apple Developer** (99 USD al año).
 
@@ -63,7 +91,7 @@ Después, en [App Store Connect](https://appstoreconnect.apple.com):
 
 La build tarda 10–15 minutos en aparecer en TestFlight después de subirla.
 
-## 4. Antes de mandarla: checklist en tu teléfono
+## 5. Antes de mandarla: checklist en tu teléfono
 
 Corre `npm run e2e` (una semana simulada) y revisa en una build real lo que la web no cubre ([guía de desarrollo](development.md#prueba-manual-en-el-teléfono)):
 - notificaciones (descanso con el teléfono bloqueado, recordatorio, permiso en Android 13+);
@@ -72,7 +100,7 @@ Corre `npm run e2e` (una semana simulada) y revisa en una build real lo que la w
 - arrastrar para ordenar;
 - teclado numérico.
 
-## 5. Durante la prueba
+## 6. Durante la prueba
 
 - **Errores:** en Sentry. Cada reporte trae la pantalla, el modelo de teléfono y la versión, sin datos personales.
 - **Uso:** pide a cada tester su copia en Perfil → Exportar copia, y revisa "Estadísticas de prueba" (mantén presionada la versión en "Sobre Brio").

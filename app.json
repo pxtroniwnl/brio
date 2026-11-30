@@ -74,6 +74,12 @@
         "projectId": "e629f77d-2cc8-4210-b71c-8c13afed905b"
       }
     },
-    "owner": "pxtroniwnl"
+    "owner": "pxtroniwnl",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e629f77d-2cc8-4210-b71c-8c13afed905b"
+    }
   }
 }

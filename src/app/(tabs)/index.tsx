@@ -148,7 +148,8 @@ export default function Home() {
         ? today.routine.exercises.map((e) => e.exerciseId)
         : (today?.session.exercises.map((e) => e.exerciseId) ?? []);
   const restDay = !active && !heroRoutine;
-  const heroLabel = active ? 'Entreno en curso' : heroRoutine ? 'Hoy toca' : 'Hoy es descanso según tu plan';
+  const doneToday = data.trainedDays.has(weekdayIndex(now));
+  const heroLabel = active ? 'Entreno en curso' : doneToday ? 'Hoy ya cumpliste' : heroRoutine ? 'Hoy toca' : 'Hoy es descanso según tu plan';
   const heroName = active?.name ?? heroRoutine?.name ?? (today?.kind === 'routine' ? today.routine.name : today?.session.name) ?? 'Entreno libre';
   const heroMeta = active
     ? `${active.exercises.length} ejercicios · ${active.exercises.flatMap((e) => e.sets).filter((x) => x.doneAt !== null).length} series hechas`
@@ -179,12 +180,12 @@ export default function Home() {
         <ExercisePhoto id={heroIds[0] ?? null} style={styles.hero}>
           <View style={styles.heroBody}>
             <View style={styles.heroLabel}>
-              <Ionicons name={active ? 'pulse' : restDay ? 'moon' : 'flame'} size={14} color={colors.sobrePrincipal} />
+              <Ionicons name={active ? 'pulse' : doneToday ? 'checkmark-circle' : restDay ? 'moon' : 'flame'} size={14} color={colors.sobrePrincipal} />
               <Text variant="pestana" color={colors.sobrePrincipal}>
                 {heroLabel}
               </Text>
             </View>
-            <Text variant="tituloXL">{restDay ? 'Recupera energía' : heroName}</Text>
+            <Text variant="tituloXL">{doneToday && !active ? '¡Bien hecho hoy!' : restDay ? 'Recupera energía' : heroName}</Text>
             <Text color={colors.textoSecundario}>{heroMeta}</Text>
             {heroIds.length && !restDay ? <ThumbStrip ids={heroIds} size={40} max={6} /> : null}
             <View style={styles.heroActions}>

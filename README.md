@@ -83,6 +83,7 @@ La primera vez, `--tunnel` pide instalar `@expo/ngrok`: acepta. Sin WSL puedes u
 | `npm run typecheck` | TypeScript estricto |
 | `npm run lint` | ESLint de Expo + reglas de capas |
 | `npm test` | Pruebas de las reglas (Jest) |
+| `npm run e2e` | Una semana de uso simulada en la web (Playwright) |
 | `npm run db:generate` | Migración nueva tras cambiar `src/persistence/db/schema.ts` |
 | `npm run build:exercises -- <exercises.json>` | Regenerar la biblioteca de ejercicios desde el dataset |
 | `npm run build:media -- <free-exercise-db.json>` y `npm run build:thumbs` | Emparejar fotos de ejercicios y regenerar miniaturas |
@@ -130,12 +131,13 @@ scripts/        biblioteca de ejercicios y marca
 | [Arquitectura](docs/architecture.md) | Capas, flujo de datos, modelo de datos, plataforma |
 | [Reglas de negocio](docs/domain-rules.md) | Cada regla del PRD y la función que la implementa |
 | [Design system](docs/design-system.md) | Tokens, componentes y mapa frame de Figma → pantalla |
-| [Guía de desarrollo](docs/development.md) | Setup, pruebas, migraciones, web, marca |
+| [Guía de desarrollo](docs/development.md) | Setup, pruebas, prueba de una semana (e2e), migraciones, web, marca |
+| [Publicar para testers](docs/release.md) | EAS Build, APK de Android, TestFlight, Sentry, checklist en el teléfono |
 | [Decisiones (ADR)](docs/adr/) | Por qué Expo, SQLite, Zustand, reglas puras, dataset, estándares, llama, diseño |
 
 ## Privacidad
 
-Brio no tiene cuentas, analítica ni servidor. Sexo, edad y peso se usan solo para el mapa de fuerza y nunca salen del teléfono. La única forma de sacar tus datos es la copia que tú exportas.
+Brio no tiene cuentas ni analítica, y tus datos (entrenos, sexo, edad, peso, grasa) nunca salen del teléfono. Lo único que se envía, y solo en las builds de prueba con Sentry configurado, es un reporte técnico anónimo cuando la app falla: el error, el modelo de teléfono y la pantalla, sin nombre, sin texto escrito y sin capturas ([ADR 0012](docs/adr/0012-sentry-reporte-de-errores.md)). La única forma de sacar tus datos es la copia que tú exportas.
 
 ## Créditos y licencias
 

@@ -88,6 +88,23 @@ node coi-proxy.mjs 8100
 
 Cada puerto es otro origen, con su propia base de datos: usar un puerto nuevo es la forma rápida de empezar desde la encuesta. Diferencias conocidas en web: las notificaciones no funcionan y el mapa de fuerza muestra un aviso por `onPress` en SVG.
 
+## Prueba de una semana (e2e)
+
+`npm run e2e` levanta la web (`expo start --web` + el proxy `e2e/coi-proxy.mjs`, que agrega los headers COOP/COEP que expo-sqlite necesita) y corre `e2e/week.spec.ts` con Playwright: una persona usa Brio de lunes a lunes en una sola instalación. El reloj del navegador se fija con `page.clock.setFixedTime`, así "hoy", la semana, la racha y la llama se comportan como en un teléfono; la base SQLite del navegador se conserva entre días.
+
+| Día | Qué hace y qué se verifica |
+|---|---|
+| Lunes | Encuesta con números y hora escritos, plantilla, primer entreno con pesos escritos → resumen → recompensas; "Hoy ya cumpliste", 1 de 4, historial |
+| Martes | "Hoy toca Jalón", peso desde el Inicio, sale a mitad del entreno ("Entreno en curso"), continúa, pausa → 2 de 4 |
+| Miércoles | Rutina nueva con un ejercicio propio, reps y peso escritos; entreno libre de 2 series que no cuenta y no oculta la rutina del día |
+| Jueves | Repite Empuje con más peso → récord, más llama, 3 de 4; progreso y mapa de fuerza |
+| Viernes | Meta semanal cumplida (+150 de llama), logros, % de grasa medido y composición corporal |
+| Sábado | Editar perfil, kg ↔ lb, meta, descanso y recordatorio escritos, datos y estadísticas de prueba |
+| Domingo | Día de descanso según el plan, historial |
+| Lunes siguiente | Semana nueva en 0, racha de 1 semana, la llama no baja |
+
+Falla si aparece cualquier error nuevo en la consola. Las fallas dejan trace y captura en `test-results/` (`npx playwright show-trace …`). Corre en ~4 minutos.
+
 ## Prueba manual en el teléfono
 
 Lo que las pruebas automáticas no cubren y hay que revisar antes de dárselo a testers:
@@ -101,12 +118,16 @@ Lo que las pruebas automáticas no cubren y hay que revisar antes de dárselo a 
 - [ ] Importar un CSV real de Hevy y uno de Strong.
 - [ ] Tocar músculos en el mapa de fuerza.
 - [ ] Mantener presionada la versión en "Sobre Brio" → Estadísticas de prueba.
+- [ ] Borrar una rutina y un registro de peso (las confirmaciones con `Alert` no existen en la web).
+- [ ] Arrastrar para ordenar rutinas y ejercicios.
+- [ ] Escribir números con el teclado numérico y cerrarlo con "Listo" (iPhone).
+- [ ] Android 13+: la app pide permiso de notificaciones al terminar la encuesta.
 
 ## Diseño y marca
 
 - **Diseño:** el archivo de Figma es público. Si el MCP de Figma no tiene cuota, cada frame se puede capturar en modo prototipo: `https://www.figma.com/proto/alRnGRJsiBXDkHKIiXX8pp/Brio?node-id=<id>&scaling=contain&hide-ui=1` (ver [ADR 0008](adr/0008-diseno-desde-vista-publica.md)). Las capturas van a `design/` (ignorado en git).
 - **Marca:** `npm run brand` regenera desde `assets/brio/` el logo del README (`docs/brand/logo.png`), el ícono, las capas del ícono adaptativo de Android, el splash, el favicon y las capturas de `docs/screenshots/` (si existen capturas en `.playwright-mcp/app/`).
 
-## Publicar (más adelante)
+## Publicar
 
-Expo Go basta para los testers. Para tiendas: `npx eas-cli@latest build` (Android ~25 USD una vez en Google Play, iOS ~99 USD al año; verificar antes de publicar).
+Para testers (APK de Android y TestFlight) y Sentry: [docs/release.md](release.md).

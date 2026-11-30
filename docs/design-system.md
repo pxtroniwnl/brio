@@ -119,5 +119,8 @@ Pantallas sin frame en Figma, hechas con los mismos componentes: editar perfil, 
 | `BrioAlive` | Brio respira y se balancea; salta cuando cambia `cheer` (al elegir en la encuesta, al reaccionar en la sesión, en celebraciones) |
 | `ReorderList` | Reordenar arrastrando el agarre ⋮ (rutinas y ejercicios) |
 | `toast()` | Confirmación breve arriba ("Rutina guardada") |
+| `GlowBackground` | Brillo radial que respira detrás de Brio y avatares |
+| `SpeechBubble` | Burbuja de Brio con la frase del día o un consejo |
+| `ExercisePhoto` | Foto del ejercicio como fondo de tarjeta, con degradado ("Hoy toca", rutinas) |
 
 Regla de contenido: **solo datos reales**. Nada de "—", ceros ni "próximamente". Una sección sin datos se oculta, y una pantalla vacía usa `EmptyState`.

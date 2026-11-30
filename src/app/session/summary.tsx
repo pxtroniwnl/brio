@@ -9,12 +9,13 @@ import { ExerciseLink } from '@/features/exercises/ExerciseLink';
 import { ExerciseThumb } from '@/features/exercises/ExerciseThumb';
 import { exerciseName } from '@/persistence/repos/exerciseRepo';
 import { getFinishedSessionsSince, getPreviousSameName, getSession } from '@/persistence/repos/sessionRepo';
-import { BrioAvatar } from '@/ui/components/BrioAvatar';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { IconButton } from '@/ui/components/Header';
 import { Screen } from '@/ui/components/Screen';
 import { Text } from '@/ui/components/Text';
+import { AnimatedNumber } from '@/ui/motion/AnimatedNumber';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
 import { colors, space } from '@/ui/tokens';
 
 const signed = (n: number, fmt: (v: number) => string) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n))}`;
@@ -35,7 +36,7 @@ export default function Summary() {
   const exit = () => {
     if (fresh && sum.valid)
       router.replace({ pathname: '/rewards/complete', params: { id: params.id, llama: params.llama, level: params.level, week: params.week } });
-    else if (fresh) router.replace('/');
+    else if (fresh) router.dismissTo('/');
     else router.back();
   };
   const share = () =>
@@ -59,7 +60,7 @@ export default function Summary() {
       </View>
 
       <Card color={colors.coral} style={styles.celebration}>
-        <BrioAvatar size={90} mood="orgulloso" />
+        <BrioAlive size={90} mood="orgulloso" cheer={1} />
         <View style={styles.flex}>
           <Text variant="tituloL" color={colors.sobreAcento}>
             ¡Sesión terminada!
@@ -72,9 +73,9 @@ export default function Summary() {
       </Card>
 
       <View style={styles.numbers}>
-        <Stat label="Volumen" value={formatVolume(sum.volumeKg)} />
-        <Stat label="Series" value={String(sum.sets)} />
-        <Stat label="Récords" value={String(records.length)} />
+        <Stat label="Volumen" value={sum.volumeKg} format={formatVolume} />
+        <Stat label="Series" value={sum.sets} />
+        {records.length ? <Stat label="Récords" value={records.length} /> : null}
       </View>
 
       {best ? (
@@ -113,13 +114,13 @@ export default function Summary() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, format }: { label: string; value: number; format?: (v: number) => string }) {
   return (
     <Card bordered style={styles.flex}>
       <Text variant="etiqueta" color={colors.textoSecundario}>
         {label}
       </Text>
-      <Text variant="tituloL">{value}</Text>
+      <AnimatedNumber value={value} format={format} variant="tituloL" />
     </Card>
   );
 }

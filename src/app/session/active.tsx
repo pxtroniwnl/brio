@@ -80,7 +80,7 @@ export default function ActiveSession() {
           style: 'destructive',
           onPress: () => {
             s.discard();
-            router.replace('/');
+            router.dismissTo('/');
           },
         },
       ]);

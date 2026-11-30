@@ -8,7 +8,8 @@ import { ExerciseLink } from '@/features/exercises/ExerciseLink';
 import { totalLlama } from '@/persistence/repos/rewardsRepo';
 import { getFinishedSessionsSince, getPreviousSameName, getSession } from '@/persistence/repos/sessionRepo';
 import { Badge } from '@/ui/components/Badge';
-import { BrioAvatar } from '@/ui/components/BrioAvatar';
+import { AnimatedNumber } from '@/ui/motion/AnimatedNumber';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
 import { Confetti } from '@/ui/components/Confetti';
@@ -33,13 +34,13 @@ export default function WorkoutComplete() {
   const pct = sum.vsPrevious && sum.volumeKg - sum.vsPrevious.volumeKg > 0 ? Math.round((sum.vsPrevious.volumeKg / (sum.volumeKg - sum.vsPrevious.volumeKg)) * 100) : null;
   const top = records.reduce<(typeof records)[number] | null>((a, r) => (!a || r.weightKg > a.weightKg ? r : a), null);
 
-  const next = () => (p.level ? router.replace({ pathname: '/rewards/level', params: { level: p.level } }) : router.replace('/'));
+  const next = () => (p.level ? router.replace({ pathname: '/rewards/level', params: { level: p.level } }) : router.dismissTo('/'));
 
   return (
     <View style={styles.root}>
       <Screen footer={<Button label="Seguir" onPress={next} />}>
         <View style={styles.hero}>
-          <BrioAvatar size={170} mood="orgulloso" />
+          <BrioAlive size={170} mood="orgulloso" cheer={1} />
           <Text variant="tituloXL">¡Entreno completo!</Text>
           <Text color={colors.textoSecundario}>
             {s.name} · {sum.durationMin} min{p.week ? ` · semana ${p.week} cumplida` : ''}
@@ -50,7 +51,7 @@ export default function WorkoutComplete() {
             <Text variant="etiqueta" color={colors.textoSecundario}>
               Volumen
             </Text>
-            <Text variant="cifra">{formatVolume(sum.volumeKg)}</Text>
+            <AnimatedNumber value={sum.volumeKg} format={formatVolume} />
             {pct !== null ? (
               <Text variant="etiqueta" color={colors.cielo}>
                 {pct >= 0 ? '+' : ''}
@@ -58,15 +59,17 @@ export default function WorkoutComplete() {
               </Text>
             ) : null}
           </Card>
+          {records.length ? (
           <Card bordered style={styles.flex}>
             <Text variant="etiqueta" color={colors.textoSecundario}>
               Récords
             </Text>
-            <Text variant="cifra">{records.length}</Text>
+            <AnimatedNumber value={records.length} />
             <Text variant="etiqueta" color={colors.cielo}>
               nuevos
             </Text>
           </Card>
+          ) : null}
         </View>
         {top ? (
           <Card bordered style={styles.recordRow}>
@@ -81,9 +84,7 @@ export default function WorkoutComplete() {
           </Card>
         ) : null}
         <Card bordered accessibilityLabel="Ver logros" onPress={() => router.push('/achievements')}>
-          <Text variant="tituloL" color={colors.principal}>
-            +{formatInt(Number(p.llama ?? 0))} llama
-          </Text>
+          <AnimatedNumber value={Number(p.llama ?? 0)} format={(v) => `+${formatInt(v)} llama`} variant="tituloL" color={colors.principal} duration={1400} />
           <LevelBar label={`${level.name} · nivel ${level.level}`} value={total} max={level.next?.from ?? null} />
         </Card>
       </Screen>

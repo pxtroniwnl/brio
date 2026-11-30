@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { LEVELS } from '@/domain/rewards';
 import { Badge } from '@/ui/components/Badge';
-import { BrioAvatar } from '@/ui/components/BrioAvatar';
+import { BrioAlive } from '@/ui/motion/BrioAlive';
 import { Button } from '@/ui/components/Button';
 import { Confetti } from '@/ui/components/Confetti';
 import { formatInt } from '@/ui/components/LevelBar';
@@ -30,7 +30,7 @@ export default function LevelUp() {
               </Defs>
               <Circle cx={170} cy={170} r={170} fill="url(#glow)" />
             </Svg>
-            <BrioAvatar size={220} mood="orgulloso" />
+            <BrioAlive size={220} mood="orgulloso" cheer={1} />
           </View>
           <View style={styles.center}>
             <Badge label={`Nivel ${l.level}`} />
